@@ -33,7 +33,7 @@ Uas-AST_KRL/
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements-notebook.txt
 ```
 
 2. **Notebook:** buka direktori `notebooks/` di PyCharm/Jupyter dengan interpreter `.venv/bin/python`,
@@ -46,8 +46,50 @@ python3 -m venv .venv
 
    Buka http://localhost:8501. Dashboard membaca output notebook, jadi jalankan notebook dulu jika `output/` belum ada.
 
-4. **Online (opsional):** deploy repo ini di Streamlit Community Cloud dengan *main file* `app/streamlit_app.py`.
-   Folder `data/` dan `output/` sudah disertakan di repo.
+4. **Online:** repo ini dapat dijalankan melalui entrypoint ASGI `asgi.py` di Vercel.
+   Folder `data/` dan `output/` sudah disertakan di repo. Petunjuknya ada di bagian berikut.
+
+## Deploy ke Vercel
+
+`asgi.py` mengekspos `app = st.App(...)` untuk menjalankan dashboard yang sama
+melalui ASGI. `pyproject.toml` menetapkan entrypoint `asgi:app`, Python 3.14,
+dan dependensi dashboard. `vercel.json` mengaktifkan Fluid compute dan memberi
+batas koneksi 300 detik. Tidak perlu menjalankan `streamlit run` sebagai Build Command.
+
+1. Push perubahan konfigurasi ke branch `main` di GitHub.
+2. Di Vercel, impor repository `JustNandoo/Uas-AST_KRL` atau buka proyek yang sudah ada.
+3. Gunakan **Root Directory** akar repository (`.`), bukan `app`.
+4. Hapus override **Build Command**, **Install Command**, dan **Output Directory**
+   yang pernah diisi untuk deployment sebelumnya. Gunakan deteksi Python bawaan.
+   Entrypoint ditentukan oleh `[tool.vercel]` di `pyproject.toml`.
+5. Pastikan **Fluid compute** aktif, lalu deploy ulang commit terbaru.
+6. Cek `/_stcore/health` (harus menjawab `ok`), buka dashboard, pindah halaman,
+   coba forecasting, unduh CSV, dan buka peta. Jika ada masalah, periksa Runtime Logs.
+
+Untuk uji entrypoint ASGI secara lokal:
+
+```bash
+.venv/bin/python -m uvicorn asgi:app --host 127.0.0.1 --port 8501
+```
+
+Uji HTTP, aset frontend, navigasi sembilan halaman, WebSocket, dan unduhan CSV
+tanpa membuka server lokal:
+
+```bash
+.venv/bin/python tests/check_asgi.py
+```
+
+Streamlit memakai WebSocket dan menyimpan sesi di memori instance. Koneksi di
+Vercel tetap mengikuti batas waktu Function. Setelah koneksi berakhir atau
+instance berganti, browser dapat tersambung ulang dan pilihan widget dapat
+kembali ke awal. Uji sesi lebih dari lima menit dan unduhan CSV pada deployment
+sebelum merekam demo. Pengujian lokal tidak memastikan perilaku antar-instance
+di Vercel. Untuk sesi panjang dengan server tetap, Streamlit Community Cloud
+tetap dapat memakai `app/streamlit_app.py`.
+
+`requirements.txt` hanya berisi dependensi dashboard. Untuk menjalankan ulang
+notebook, pasang `requirements-notebook.txt`; alat notebook dan Matplotlib
+tidak perlu ikut diinstal ke Function Vercel.
 
 ## Ringkasan hasil
 

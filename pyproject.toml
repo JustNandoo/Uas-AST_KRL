@@ -1,0 +1,21 @@
+[project]
+name = "lintas-krl"
+version = "1.0.0"
+description = "Dashboard analisis dan forecasting perjalanan KRL Jabodetabek"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pandas==3.0.5",
+    "numpy==2.5.3",
+    "scipy==1.18.1",
+    "statsmodels==0.15.0",
+    "plotly==7.2.0",
+    "streamlit==1.68.0",
+    "holidays==0.110",
+]
+
+[tool.vercel]
+entrypoint = "asgi:app"
+
+[tool.uv]
+package = false
+

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "functions": {
+    "asgi.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{.venv/**,.git/**,.idea/**,.pytest_cache/**,notebooks/**,docs/**,**/__pycache__/**,**/tests/**,**/*.ipynb,**/*.mp4,**/*.mov}"
+    }
+  }
+}
