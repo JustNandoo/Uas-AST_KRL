@@ -197,3 +197,10 @@ Ditulis sendiri oleh mahasiswa.
 - Kesalahan atau keterbatasan output AI yang saya temukan: `[ISI SENDIRI]`
 - Keputusan analitik yang saya ambil sendiri: `[ISI SENDIRI]`
 - Hal yang saya pelajari: `[ISI SENDIRI]`
+
+## 5. Perapian notebook dan environment (7 Desember 2026)
+
+- Tool: Codex di ChatGPT; nama model tidak diverifikasi.
+- Permintaan: memeriksa dependensi, melengkapi environment proyek, serta merapikan kode dan meringkas penjelasan notebook.
+- Tindakan: menyalin paket lokal dengan versi yang sesuai ke `.venv` karena akses PyPI terblokir; memeriksa versi dan `pip check`; membuat kernel `uas-ast-krl`; menyederhanakan markdown dan memisahkan perintah kode yang sebelumnya satu baris.
+- Ringkasan tujuan, keputusan analisis, dan keterbatasan tetap disertakan.
