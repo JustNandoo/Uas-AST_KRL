@@ -1,0 +1,22 @@
+[
+  {
+    "file": "bps_penumpang_kereta_api_2006_2026.csv",
+    "judul": "Jumlah Penumpang Kereta Api (Ribu Orang)",
+    "url": "https://www.bps.go.id/id/statistics-table/2/NzIjMg==/jumlah-penumpang-kereta-api.html",
+    "diperbarui_bps": "1 Desember 2026",
+    "diakses": "2026-12-05",
+    "sumber_asli": "PT Kereta Api Indonesia, PT. KAI Commuter Jabodetabek, dan Dinas Perhubungan Provinsi DKI Jakarta",
+    "catatan": "Isi tabel dibaca dari halaman BPS untuk setiap tahun 2006-2026 dan disimpan apa adanya (titik = pemisah ribuan, \"-\" = tidak ada data).",
+    "baris_data": 2268
+  },
+  {
+    "file": "krl_jaringan_osm.json",
+    "judul": "Stasiun dan lintas KRL Jabodetabek (relasi rute OSM 16877210, 16877211, 2922163, 15094545, 15094546, 17193463, 17193008)",
+    "url": "https://www.openstreetmap.org (Overpass API)",
+    "diperbarui_bps": "bukan data BPS; snapshot OSM 2026-12-05",
+    "diakses": "2026-12-05",
+    "sumber_asli": "OpenStreetMap contributors, lisensi ODbL",
+    "catatan": "Hanya untuk fitur peta dan rute dashboard; tidak dipakai dalam model.",
+    "baris_data": 81
+  }
+]

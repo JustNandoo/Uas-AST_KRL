@@ -1,0 +1,1051 @@
+{
+ "sumber": "OpenStreetMap contributors (ODbL), diambil lewat Overpass API pada 2026-12-05T06:39:47Z",
+ "relasi_osm": {
+  "Bogor": [
+   16877210,
+   16877211
+  ],
+  "Bogor (cabang Nambo)": [
+   16877211
+  ],
+  "Cikarang": [
+   2922163,
+   15094545
+  ],
+  "Rangkasbitung": [
+   15094546
+  ],
+  "Tangerang": [
+   17193463
+  ],
+  "Tanjung Priok": [
+   17193008
+  ]
+ },
+ "stasiun": [
+  {
+   "nama": "Ancol",
+   "lat": -6.127855,
+   "lon": 106.846456
+  },
+  {
+   "nama": "Angke",
+   "lat": -6.14469,
+   "lon": 106.800713
+  },
+  {
+   "nama": "BNI City",
+   "lat": -6.201593,
+   "lon": 106.819711
+  },
+  {
+   "nama": "Batu Ceper",
+   "lat": -6.172407,
+   "lon": 106.663944
+  },
+  {
+   "nama": "Bekasi",
+   "lat": -6.236095,
+   "lon": 106.998455
+  },
+  {
+   "nama": "Bekasi Timur",
+   "lat": -6.246787,
+   "lon": 107.018097
+  },
+  {
+   "nama": "Bogor",
+   "lat": -6.594287,
+   "lon": 106.790716
+  },
+  {
+   "nama": "Bojong Indah",
+   "lat": -6.160537,
+   "lon": 106.73503
+  },
+  {
+   "nama": "Bojonggede",
+   "lat": -6.494016,
+   "lon": 106.794959
+  },
+  {
+   "nama": "Buaran",
+   "lat": -6.215527,
+   "lon": 106.922519
+  },
+  {
+   "nama": "Cakung",
+   "lat": -6.219233,
+   "lon": 106.953165
+  },
+  {
+   "nama": "Cawang",
+   "lat": -6.24255,
+   "lon": 106.858673
+  },
+  {
+   "nama": "Cibinong",
+   "lat": -6.463978,
+   "lon": 106.853341
+  },
+  {
+   "nama": "Cibitung",
+   "lat": -6.261711,
+   "lon": 107.084445
+  },
+  {
+   "nama": "Cicayur",
+   "lat": -6.329981,
+   "lon": 106.618165
+  },
+  {
+   "nama": "Cikarang",
+   "lat": -6.255568,
+   "lon": 107.145756
+  },
+  {
+   "nama": "Cikini",
+   "lat": -6.199372,
+   "lon": 106.841856
+  },
+  {
+   "nama": "Cilebut",
+   "lat": -6.532102,
+   "lon": 106.800513
+  },
+  {
+   "nama": "Cilejit",
+   "lat": -6.353663,
+   "lon": 106.508763
+  },
+  {
+   "nama": "Cisauk",
+   "lat": -6.324954,
+   "lon": 106.640591
+  },
+  {
+   "nama": "Citayam",
+   "lat": -6.450029,
+   "lon": 106.802056
+  },
+  {
+   "nama": "Citeras",
+   "lat": -6.335098,
+   "lon": 106.331842
+  },
+  {
+   "nama": "Daru",
+   "lat": -6.337074,
+   "lon": 106.492137
+  },
+  {
+   "nama": "Depok",
+   "lat": -6.405023,
+   "lon": 106.816942
+  },
+  {
+   "nama": "Depok Baru",
+   "lat": -6.392071,
+   "lon": 106.821211
+  },
+  {
+   "nama": "Duren Kalibata",
+   "lat": -6.255446,
+   "lon": 106.855031
+  },
+  {
+   "nama": "Duri",
+   "lat": -6.155855,
+   "lon": 106.801337
+  },
+  {
+   "nama": "Gang Sentiong",
+   "lat": -6.185861,
+   "lon": 106.850631
+  },
+  {
+   "nama": "Gondangdia",
+   "lat": -6.186924,
+   "lon": 106.832892
+  },
+  {
+   "nama": "Grogol",
+   "lat": -6.161998,
+   "lon": 106.787268
+  },
+  {
+   "nama": "Jakarta Kota",
+   "lat": -6.137407,
+   "lon": 106.816142
+  },
+  {
+   "nama": "Jatake",
+   "lat": -6.335192,
+   "lon": 106.605557
+  },
+  {
+   "nama": "Jatinegara",
+   "lat": -6.214908,
+   "lon": 106.870686
+  },
+  {
+   "nama": "Jayakarta",
+   "lat": -6.1428,
+   "lon": 106.823939
+  },
+  {
+   "nama": "Juanda",
+   "lat": -6.167562,
+   "lon": 106.830468
+  },
+  {
+   "nama": "Jurangmangu",
+   "lat": -6.289748,
+   "lon": 106.727485
+  },
+  {
+   "nama": "Kalideres",
+   "lat": -6.166151,
+   "lon": 106.702511
+  },
+  {
+   "nama": "Kampung Bandan",
+   "lat": -6.13254,
+   "lon": 106.828322
+  },
+  {
+   "nama": "Kebayoran",
+   "lat": -6.237843,
+   "lon": 106.78228
+  },
+  {
+   "nama": "Kemayoran",
+   "lat": -6.161504,
+   "lon": 106.841425
+  },
+  {
+   "nama": "Klender",
+   "lat": -6.213323,
+   "lon": 106.899644
+  },
+  {
+   "nama": "Klender Baru",
+   "lat": -6.217686,
+   "lon": 106.940511
+  },
+  {
+   "nama": "Kramat",
+   "lat": -6.193165,
+   "lon": 106.856145
+  },
+  {
+   "nama": "Kranji",
+   "lat": -6.224484,
+   "lon": 106.979818
+  },
+  {
+   "nama": "Lenteng Agung",
+   "lat": -6.330624,
+   "lon": 106.834817
+  },
+  {
+   "nama": "Maja",
+   "lat": -6.33183,
+   "lon": 106.394932
+  },
+  {
+   "nama": "Mangga Besar",
+   "lat": -6.151262,
+   "lon": 106.827211
+  },
+  {
+   "nama": "Manggarai",
+   "lat": -6.210765,
+   "lon": 106.850197
+  },
+  {
+   "nama": "Matraman",
+   "lat": -6.212513,
+   "lon": 106.859892
+  },
+  {
+   "nama": "Metland Telagamurni",
+   "lat": -6.257457,
+   "lon": 107.111316
+  },
+  {
+   "nama": "Nambo",
+   "lat": -6.466816,
+   "lon": 106.905519
+  },
+  {
+   "nama": "Palmerah",
+   "lat": -6.208202,
+   "lon": 106.797106
+  },
+  {
+   "nama": "Parungpanjang",
+   "lat": -6.344251,
+   "lon": 106.568689
+  },
+  {
+   "nama": "Pasar Minggu",
+   "lat": -6.283767,
+   "lon": 106.844757
+  },
+  {
+   "nama": "Pasar Minggu Baru",
+   "lat": -6.264298,
+   "lon": 106.851099
+  },
+  {
+   "nama": "Pasar Senen",
+   "lat": -6.172922,
+   "lon": 106.84415
+  },
+  {
+   "nama": "Pesing",
+   "lat": -6.161189,
+   "lon": 106.771586
+  },
+  {
+   "nama": "Pondok Cina",
+   "lat": -6.368954,
+   "lon": 106.832094
+  },
+  {
+   "nama": "Pondok Jati",
+   "lat": -6.209657,
+   "lon": 106.86255
+  },
+  {
+   "nama": "Pondok Ranji",
+   "lat": -6.277592,
+   "lon": 106.743565
+  },
+  {
+   "nama": "Poris",
+   "lat": -6.16979,
+   "lon": 106.680274
+  },
+  {
+   "nama": "Rajawali",
+   "lat": -6.145382,
+   "lon": 106.836881
+  },
+  {
+   "nama": "Rangkasbitung",
+   "lat": -6.352763,
+   "lon": 106.250693
+  },
+  {
+   "nama": "Rawa Buaya",
+   "lat": -6.162756,
+   "lon": 106.72278
+  },
+  {
+   "nama": "Rawa Buntu",
+   "lat": -6.315506,
+   "lon": 106.675047
+  },
+  {
+   "nama": "Sawah Besar",
+   "lat": -6.161782,
+   "lon": 106.828042
+  },
+  {
+   "nama": "Serpong",
+   "lat": -6.320146,
+   "lon": 106.664746
+  },
+  {
+   "nama": "Sudimara",
+   "lat": -6.297274,
+   "lon": 106.711867
+  },
+  {
+   "nama": "Sudirman",
+   "lat": -6.20262,
+   "lon": 106.824339
+  },
+  {
+   "nama": "Taman Kota",
+   "lat": -6.158184,
+   "lon": 106.754563
+  },
+  {
+   "nama": "Tambun",
+   "lat": -6.258463,
+   "lon": 107.05541
+  },
+  {
+   "nama": "Tanah Abang",
+   "lat": -6.184635,
+   "lon": 106.810774
+  },
+  {
+   "nama": "Tanah Tinggi",
+   "lat": -6.1753,
+   "lon": 106.645729
+  },
+  {
+   "nama": "Tangerang",
+   "lat": -6.176814,
+   "lon": 106.630717
+  },
+  {
+   "nama": "Tanjung Barat",
+   "lat": -6.309692,
+   "lon": 106.838647
+  },
+  {
+   "nama": "Tanjung Priuk",
+   "lat": -6.110601,
+   "lon": 106.88145
+  },
+  {
+   "nama": "Tebet",
+   "lat": -6.227533,
+   "lon": 106.858419
+  },
+  {
+   "nama": "Tenjo",
+   "lat": -6.326878,
+   "lon": 106.460797
+  },
+  {
+   "nama": "Tigaraksa",
+   "lat": -6.329216,
+   "lon": 106.433092
+  },
+  {
+   "nama": "Universitas Indonesia",
+   "lat": -6.360531,
+   "lon": 106.831776
+  },
+  {
+   "nama": "Universitas Pancasila",
+   "lat": -6.340663,
+   "lon": 106.833922
+  }
+ ],
+ "lin": {
+  "Bogor": {
+   "warna": "#E30A16",
+   "urutan": [
+    "Jakarta Kota",
+    "Jayakarta",
+    "Mangga Besar",
+    "Sawah Besar",
+    "Juanda",
+    "Gondangdia",
+    "Cikini",
+    "Manggarai",
+    "Tebet",
+    "Cawang",
+    "Duren Kalibata",
+    "Pasar Minggu Baru",
+    "Pasar Minggu",
+    "Tanjung Barat",
+    "Lenteng Agung",
+    "Universitas Pancasila",
+    "Universitas Indonesia",
+    "Pondok Cina",
+    "Depok Baru",
+    "Depok",
+    "Citayam",
+    "Bojonggede",
+    "Cilebut",
+    "Bogor"
+   ]
+  },
+  "Bogor (cabang Nambo)": {
+   "warna": "#F37B80",
+   "urutan": [
+    "Citayam",
+    "Cibinong",
+    "Nambo"
+   ]
+  },
+  "Cikarang": {
+   "warna": "#0084D8",
+   "urutan": [
+    "Cikarang",
+    "Metland Telagamurni",
+    "Cibitung",
+    "Tambun",
+    "Bekasi Timur",
+    "Bekasi",
+    "Kranji",
+    "Cakung",
+    "Klender Baru",
+    "Buaran",
+    "Klender",
+    "Jatinegara",
+    "Matraman",
+    "Manggarai",
+    "Sudirman",
+    "BNI City",
+    "Tanah Abang",
+    "Duri",
+    "Angke",
+    "Kampung Bandan",
+    "Rajawali",
+    "Kemayoran",
+    "Gang Sentiong",
+    "Kramat",
+    "Pondok Jati",
+    "Jatinegara",
+    "Klender",
+    "Buaran",
+    "Klender Baru",
+    "Cakung",
+    "Kranji",
+    "Bekasi",
+    "Bekasi Timur",
+    "Tambun",
+    "Cibitung",
+    "Metland Telagamurni",
+    "Cikarang"
+   ]
+  },
+  "Rangkasbitung": {
+   "warna": "#16812B",
+   "urutan": [
+    "Tanah Abang",
+    "Palmerah",
+    "Kebayoran",
+    "Pondok Ranji",
+    "Jurangmangu",
+    "Sudimara",
+    "Rawa Buntu",
+    "Serpong",
+    "Cisauk",
+    "Cicayur",
+    "Jatake",
+    "Parungpanjang",
+    "Cilejit",
+    "Daru",
+    "Tenjo",
+    "Tigaraksa",
+    "Maja",
+    "Citeras",
+    "Rangkasbitung"
+   ]
+  },
+  "Tangerang": {
+   "warna": "#623814",
+   "urutan": [
+    "Duri",
+    "Grogol",
+    "Pesing",
+    "Taman Kota",
+    "Bojong Indah",
+    "Rawa Buaya",
+    "Kalideres",
+    "Poris",
+    "Batu Ceper",
+    "Tanah Tinggi",
+    "Tangerang"
+   ]
+  },
+  "Tanjung Priok": {
+   "warna": "#DD0067",
+   "urutan": [
+    "Jakarta Kota",
+    "Kampung Bandan",
+    "Ancol",
+    "Tanjung Priuk"
+   ]
+  }
+ },
+ "tepi": [
+  {
+   "dari": "Jakarta Kota",
+   "ke": "Jayakarta",
+   "lin": "Bogor",
+   "km_lurus": 1.05
+  },
+  {
+   "dari": "Jayakarta",
+   "ke": "Mangga Besar",
+   "lin": "Bogor",
+   "km_lurus": 1.008
+  },
+  {
+   "dari": "Mangga Besar",
+   "ke": "Sawah Besar",
+   "lin": "Bogor",
+   "km_lurus": 1.173
+  },
+  {
+   "dari": "Sawah Besar",
+   "ke": "Juanda",
+   "lin": "Bogor",
+   "km_lurus": 0.696
+  },
+  {
+   "dari": "Juanda",
+   "ke": "Gondangdia",
+   "lin": "Bogor",
+   "km_lurus": 2.17
+  },
+  {
+   "dari": "Gondangdia",
+   "ke": "Cikini",
+   "lin": "Bogor",
+   "km_lurus": 1.702
+  },
+  {
+   "dari": "Cikini",
+   "ke": "Manggarai",
+   "lin": "Bogor",
+   "km_lurus": 1.567
+  },
+  {
+   "dari": "Manggarai",
+   "ke": "Tebet",
+   "lin": "Bogor",
+   "km_lurus": 2.074
+  },
+  {
+   "dari": "Tebet",
+   "ke": "Cawang",
+   "lin": "Bogor",
+   "km_lurus": 1.67
+  },
+  {
+   "dari": "Cawang",
+   "ke": "Duren Kalibata",
+   "lin": "Bogor",
+   "km_lurus": 1.489
+  },
+  {
+   "dari": "Duren Kalibata",
+   "ke": "Pasar Minggu Baru",
+   "lin": "Bogor",
+   "km_lurus": 1.076
+  },
+  {
+   "dari": "Pasar Minggu Baru",
+   "ke": "Pasar Minggu",
+   "lin": "Bogor",
+   "km_lurus": 2.276
+  },
+  {
+   "dari": "Pasar Minggu",
+   "ke": "Tanjung Barat",
+   "lin": "Bogor",
+   "km_lurus": 2.961
+  },
+  {
+   "dari": "Tanjung Barat",
+   "ke": "Lenteng Agung",
+   "lin": "Bogor",
+   "km_lurus": 2.366
+  },
+  {
+   "dari": "Lenteng Agung",
+   "ke": "Universitas Pancasila",
+   "lin": "Bogor",
+   "km_lurus": 1.121
+  },
+  {
+   "dari": "Universitas Pancasila",
+   "ke": "Universitas Indonesia",
+   "lin": "Bogor",
+   "km_lurus": 2.222
+  },
+  {
+   "dari": "Universitas Indonesia",
+   "ke": "Pondok Cina",
+   "lin": "Bogor",
+   "km_lurus": 0.937
+  },
+  {
+   "dari": "Pondok Cina",
+   "ke": "Depok Baru",
+   "lin": "Bogor",
+   "km_lurus": 2.838
+  },
+  {
+   "dari": "Depok Baru",
+   "ke": "Depok",
+   "lin": "Bogor",
+   "km_lurus": 1.515
+  },
+  {
+   "dari": "Depok",
+   "ke": "Citayam",
+   "lin": "Bogor",
+   "km_lurus": 5.268
+  },
+  {
+   "dari": "Citayam",
+   "ke": "Bojonggede",
+   "lin": "Bogor",
+   "km_lurus": 4.954
+  },
+  {
+   "dari": "Bojonggede",
+   "ke": "Cilebut",
+   "lin": "Bogor",
+   "km_lurus": 4.279
+  },
+  {
+   "dari": "Cilebut",
+   "ke": "Bogor",
+   "lin": "Bogor",
+   "km_lurus": 6.999
+  },
+  {
+   "dari": "Citayam",
+   "ke": "Cibinong",
+   "lin": "Bogor (cabang Nambo)",
+   "km_lurus": 5.875
+  },
+  {
+   "dari": "Cibinong",
+   "ke": "Nambo",
+   "lin": "Bogor (cabang Nambo)",
+   "km_lurus": 5.774
+  },
+  {
+   "dari": "Cikarang",
+   "ke": "Metland Telagamurni",
+   "lin": "Cikarang",
+   "km_lurus": 3.812
+  },
+  {
+   "dari": "Metland Telagamurni",
+   "ke": "Cibitung",
+   "lin": "Cikarang",
+   "km_lurus": 3.008
+  },
+  {
+   "dari": "Cibitung",
+   "ke": "Tambun",
+   "lin": "Cikarang",
+   "km_lurus": 3.23
+  },
+  {
+   "dari": "Tambun",
+   "ke": "Bekasi Timur",
+   "lin": "Cikarang",
+   "km_lurus": 4.324
+  },
+  {
+   "dari": "Bekasi Timur",
+   "ke": "Bekasi",
+   "lin": "Cikarang",
+   "km_lurus": 2.475
+  },
+  {
+   "dari": "Bekasi",
+   "ke": "Kranji",
+   "lin": "Cikarang",
+   "km_lurus": 2.431
+  },
+  {
+   "dari": "Kranji",
+   "ke": "Cakung",
+   "lin": "Cikarang",
+   "km_lurus": 3.003
+  },
+  {
+   "dari": "Cakung",
+   "ke": "Klender Baru",
+   "lin": "Cikarang",
+   "km_lurus": 1.409
+  },
+  {
+   "dari": "Klender Baru",
+   "ke": "Buaran",
+   "lin": "Cikarang",
+   "km_lurus": 2.003
+  },
+  {
+   "dari": "Buaran",
+   "ke": "Klender",
+   "lin": "Cikarang",
+   "km_lurus": 2.54
+  },
+  {
+   "dari": "Klender",
+   "ke": "Jatinegara",
+   "lin": "Cikarang",
+   "km_lurus": 3.206
+  },
+  {
+   "dari": "Jatinegara",
+   "ke": "Matraman",
+   "lin": "Cikarang",
+   "km_lurus": 1.222
+  },
+  {
+   "dari": "Matraman",
+   "ke": "Manggarai",
+   "lin": "Cikarang",
+   "km_lurus": 1.089
+  },
+  {
+   "dari": "Manggarai",
+   "ke": "Sudirman",
+   "lin": "Cikarang",
+   "km_lurus": 2.998
+  },
+  {
+   "dari": "Sudirman",
+   "ke": "BNI City",
+   "lin": "Cikarang",
+   "km_lurus": 0.524
+  },
+  {
+   "dari": "BNI City",
+   "ke": "Tanah Abang",
+   "lin": "Cikarang",
+   "km_lurus": 2.129
+  },
+  {
+   "dari": "Tanah Abang",
+   "ke": "Duri",
+   "lin": "Cikarang",
+   "km_lurus": 3.366
+  },
+  {
+   "dari": "Duri",
+   "ke": "Angke",
+   "lin": "Cikarang",
+   "km_lurus": 1.243
+  },
+  {
+   "dari": "Angke",
+   "ke": "Kampung Bandan",
+   "lin": "Cikarang",
+   "km_lurus": 3.338
+  },
+  {
+   "dari": "Kampung Bandan",
+   "ke": "Rajawali",
+   "lin": "Cikarang",
+   "km_lurus": 1.713
+  },
+  {
+   "dari": "Rajawali",
+   "ke": "Kemayoran",
+   "lin": "Cikarang",
+   "km_lurus": 1.862
+  },
+  {
+   "dari": "Kemayoran",
+   "ke": "Gang Sentiong",
+   "lin": "Cikarang",
+   "km_lurus": 2.893
+  },
+  {
+   "dari": "Gang Sentiong",
+   "ke": "Kramat",
+   "lin": "Cikarang",
+   "km_lurus": 1.015
+  },
+  {
+   "dari": "Kramat",
+   "ke": "Pondok Jati",
+   "lin": "Cikarang",
+   "km_lurus": 1.966
+  },
+  {
+   "dari": "Pondok Jati",
+   "ke": "Jatinegara",
+   "lin": "Cikarang",
+   "km_lurus": 1.072
+  },
+  {
+   "dari": "Tanah Abang",
+   "ke": "Palmerah",
+   "lin": "Rangkasbitung",
+   "km_lurus": 3.025
+  },
+  {
+   "dari": "Palmerah",
+   "ke": "Kebayoran",
+   "lin": "Rangkasbitung",
+   "km_lurus": 3.681
+  },
+  {
+   "dari": "Kebayoran",
+   "ke": "Pondok Ranji",
+   "lin": "Rangkasbitung",
+   "km_lurus": 6.152
+  },
+  {
+   "dari": "Pondok Ranji",
+   "ke": "Jurangmangu",
+   "lin": "Rangkasbitung",
+   "km_lurus": 2.233
+  },
+  {
+   "dari": "Jurangmangu",
+   "ke": "Sudimara",
+   "lin": "Rangkasbitung",
+   "km_lurus": 1.918
+  },
+  {
+   "dari": "Sudimara",
+   "ke": "Rawa Buntu",
+   "lin": "Rangkasbitung",
+   "km_lurus": 4.546
+  },
+  {
+   "dari": "Rawa Buntu",
+   "ke": "Serpong",
+   "lin": "Rangkasbitung",
+   "km_lurus": 1.25
+  },
+  {
+   "dari": "Serpong",
+   "ke": "Cisauk",
+   "lin": "Rangkasbitung",
+   "km_lurus": 2.723
+  },
+  {
+   "dari": "Cisauk",
+   "ke": "Cicayur",
+   "lin": "Rangkasbitung",
+   "km_lurus": 2.541
+  },
+  {
+   "dari": "Cicayur",
+   "ke": "Jatake",
+   "lin": "Rangkasbitung",
+   "km_lurus": 1.509
+  },
+  {
+   "dari": "Jatake",
+   "ke": "Parungpanjang",
+   "lin": "Rangkasbitung",
+   "km_lurus": 4.197
+  },
+  {
+   "dari": "Parungpanjang",
+   "ke": "Cilejit",
+   "lin": "Rangkasbitung",
+   "km_lurus": 6.705
+  },
+  {
+   "dari": "Cilejit",
+   "ke": "Daru",
+   "lin": "Rangkasbitung",
+   "km_lurus": 2.603
+  },
+  {
+   "dari": "Daru",
+   "ke": "Tenjo",
+   "lin": "Rangkasbitung",
+   "km_lurus": 3.644
+  },
+  {
+   "dari": "Tenjo",
+   "ke": "Tigaraksa",
+   "lin": "Rangkasbitung",
+   "km_lurus": 3.073
+  },
+  {
+   "dari": "Tigaraksa",
+   "ke": "Maja",
+   "lin": "Rangkasbitung",
+   "km_lurus": 4.227
+  },
+  {
+   "dari": "Maja",
+   "ke": "Citeras",
+   "lin": "Rangkasbitung",
+   "km_lurus": 6.982
+  },
+  {
+   "dari": "Citeras",
+   "ke": "Rangkasbitung",
+   "lin": "Rangkasbitung",
+   "km_lurus": 9.181
+  },
+  {
+   "dari": "Duri",
+   "ke": "Grogol",
+   "lin": "Tangerang",
+   "km_lurus": 1.699
+  },
+  {
+   "dari": "Grogol",
+   "ke": "Pesing",
+   "lin": "Tangerang",
+   "km_lurus": 1.736
+  },
+  {
+   "dari": "Pesing",
+   "ke": "Taman Kota",
+   "lin": "Tangerang",
+   "km_lurus": 1.911
+  },
+  {
+   "dari": "Taman Kota",
+   "ke": "Bojong Indah",
+   "lin": "Tangerang",
+   "km_lurus": 2.175
+  },
+  {
+   "dari": "Bojong Indah",
+   "ke": "Rawa Buaya",
+   "lin": "Tangerang",
+   "km_lurus": 1.377
+  },
+  {
+   "dari": "Rawa Buaya",
+   "ke": "Kalideres",
+   "lin": "Tangerang",
+   "km_lurus": 2.272
+  },
+  {
+   "dari": "Kalideres",
+   "ke": "Poris",
+   "lin": "Tangerang",
+   "km_lurus": 2.491
+  },
+  {
+   "dari": "Poris",
+   "ke": "Batu Ceper",
+   "lin": "Tangerang",
+   "km_lurus": 1.829
+  },
+  {
+   "dari": "Batu Ceper",
+   "ke": "Tanah Tinggi",
+   "lin": "Tangerang",
+   "km_lurus": 2.039
+  },
+  {
+   "dari": "Tanah Tinggi",
+   "ke": "Tangerang",
+   "lin": "Tangerang",
+   "km_lurus": 1.668
+  },
+  {
+   "dari": "Jakarta Kota",
+   "ke": "Kampung Bandan",
+   "lin": "Tanjung Priok",
+   "km_lurus": 1.451
+  },
+  {
+   "dari": "Kampung Bandan",
+   "ke": "Ancol",
+   "lin": "Tanjung Priok",
+   "km_lurus": 2.071
+  },
+  {
+   "dari": "Ancol",
+   "ke": "Tanjung Priuk",
+   "lin": "Tanjung Priok",
+   "km_lurus": 4.319
+  }
+ ],
+ "catatan_jarak": "km_lurus = jarak garis lurus (haversine) antara dua stasiun berurutan. Jarak rel sebenarnya sedikit lebih panjang; pada ruas yang graf relnya tersambung, median rasio rel/garis lurus = 1,02."
+}

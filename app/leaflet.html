@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body{margin:0;height:100%;font-family:Arial,sans-serif;background:#f4f6f7;color:#273039}
+#map{height:100vh;width:100%;border-radius:14px;overflow:hidden}
+.leaflet-container{font:12px Arial,sans-serif;background:#e9eff1}
+.basemap-light{filter:grayscale(1) contrast(.78) brightness(1.12)}
+.leaflet-control-layers,.leaflet-bar{border:1px solid #dce2e5!important;box-shadow:0 4px 14px #263e4d16!important;border-radius:9px!important;overflow:hidden}
+.leaflet-bar a{color:#41515c!important;border-color:#edf0f2!important}
+.leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 8px 25px #24394322}
+.leaflet-popup-content{line-height:1.7;margin:15px 18px}.popup-title{font-size:14px;font-weight:700;color:#a92435}
+.station-label{background:#fff;border:1px solid #dde3e5;border-radius:5px;padding:3px 7px;color:#36464f;font-size:10px;box-shadow:none}
+.map-caption{background:#fff;padding:9px 12px;border:1px solid #dce2e5;border-radius:9px;font-size:11px;color:#596974;box-shadow:0 3px 10px #263e4d0d}
+.leaflet-control-attribution{font-size:9px!important}.leaflet-control-scale-line{border-color:#6a7d86;color:#586b75}
+</style></head><body><div id="map" role="region" aria-label="Peta interaktif jaringan KRL Jabodetabek"><p style="padding:20px">Memuat peta jaringan KRL...</p></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const data=__MAP_DATA__;
+if(typeof L==='undefined'){document.getElementById('map').textContent='Peta belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.';}
+else {
+document.getElementById('map').replaceChildren();
+const map=L.map('map',{zoomControl:false,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([-6.4,106.8],9);
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+const light=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basemap-light',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+(data.basemap==='Jalan'?osm:light).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+const positions=Object.fromEntries(data.stations.map(s=>[s.nama,[s.lat,s.lon]]));
+const overlays={},visibleStations=new Set(),extent=[];
+for(const [name,line] of Object.entries(data.lines)){
+ if(data.selected!=='Semua lintas'&&data.selected!==name)continue;
+ const pts=line.urutan.map(n=>positions[n]);pts.forEach(p=>extent.push(p));line.urutan.forEach(n=>visibleStations.add(n));
+ overlays[name]=L.featureGroup([L.polyline(pts,{color:line.warna,weight:data.route?3:4,opacity:data.route ? 0.26 : 0.95,lineCap:'round'}).bindTooltip(name)]).addTo(map);
+}
+const stationLayer=L.layerGroup().addTo(map);
+for(const name of visibleStations){
+ const membership=Object.entries(data.lines).filter(([n,l])=>l.urutan.includes(name)).map(([n])=>n);
+ const marker=L.circleMarker(positions[name],{radius:3.5,color:'#5a6d76',weight:1.2,fillColor:'#fff',fillOpacity:1}).addTo(stationLayer);
+ const popup=document.createElement('div'),title=document.createElement('div'),desc=document.createElement('div');title.className='popup-title';title.textContent=name;desc.textContent='Lintas: '+membership.join(', ');popup.append(title,desc);marker.bindPopup(popup);
+ marker.bindTooltip(name,{permanent:data.labels,direction:'top',className:'station-label'});
+}
+overlays['Stasiun']=stationLayer;
+let routeExtent=[];
+if(data.route){for(const segment of data.route.ruas){const pts=segment.stasiun.map(n=>positions[n]);routeExtent.push(...pts);L.polyline(pts,{color:data.lines[segment.lin].warna,weight:6,opacity:1}).addTo(map);}
+ for(const [name,label,color] of [[data.route.asal,'Asal','#2c7763'],[data.route.tujuan,'Tujuan','#b51f31'],...data.route.transit.map(n=>[n,'Transit','#b68026'])]){
+  L.circleMarker(positions[name],{radius:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(map).bindTooltip(label+': '+name,{permanent:true,direction:'top',className:'station-label'});
+ }}
+const bounds=L.latLngBounds(routeExtent.length?routeExtent:extent);map.fitBounds(bounds,{padding:[35,35],maxZoom:12,animate:false});
+if(data.focus&&positions[data.focus]){map.setView(positions[data.focus],13,{animate:false});L.circleMarker(positions[data.focus],{radius:8,color:'#fff',weight:3,fillColor:'#b51f31',fillOpacity:1}).addTo(map).bindTooltip(data.focus,{permanent:true,direction:'top',className:'station-label'});}
+L.control.layers({'Terang':light,'Jalan':osm},overlays,{position:'topright',collapsed:true}).addTo(map);
+const reset=L.Control.extend({options:{position:'topleft'},onAdd:function(){const el=L.DomUtil.create('button','map-caption');el.type='button';el.textContent='Atur ulang tampilan';L.DomEvent.disableClickPropagation(el);L.DomEvent.on(el,'click',()=>map.fitBounds(bounds,{padding:[35,35],maxZoom:12,animate:false}));return el;}});new reset().addTo(map);
+map.on('focus',()=>map.scrollWheelZoom.enable());map.on('blur',()=>map.scrollWheelZoom.disable());
+new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(document.getElementById('map'));
+}
+</script></body></html>
