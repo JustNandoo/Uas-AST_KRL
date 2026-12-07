@@ -1,10 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
+  "buildCommand": "python scripts/prepare_vercel.py --apply",
   "functions": {
     "asgi.py": {
       "maxDuration": 300,
-      "excludeFiles": "{.venv/**,.git/**,.idea/**,.pytest_cache/**,notebooks/**,docs/**,**/__pycache__/**,**/tests/**,**/*.ipynb,**/*.mp4,**/*.mov}"
+      "excludeFiles": "{.venv/**,.git/**,.idea/**,.pytest_cache/**,notebooks/**,docs/**,scripts/**,tests/**,**/__pycache__/**,**/tests/**,**/*.ipynb,**/*.mp4,**/*.mov}"
     }
   }
 }

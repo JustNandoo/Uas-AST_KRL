@@ -54,7 +54,12 @@ python3 -m venv .venv
 `asgi.py` mengekspos `app = st.App(...)` untuk menjalankan dashboard yang sama
 melalui ASGI. `pyproject.toml` menetapkan entrypoint `asgi:app`, Python 3.14,
 dan dependensi dashboard. `vercel.json` mengaktifkan Fluid compute dan memberi
-batas koneksi 300 detik. Tidak perlu menjalankan `streamlit run` sebagai Build Command.
+batas koneksi 300 detik. Build Command dari konfigurasi menjalankan
+`python scripts/prepare_vercel.py --apply` setelah instalasi dependensi. Skrip ini
+mengeluarkan test suite NumPy, pandas, SciPy, statsmodels, dan PyArrow serta header
+C++ PyArrow dari paket deployment, lalu memperbarui RECORD paket untuk perhitungan
+ukuran Vercel. Modul analisis dan pustaka biner tetap disertakan. Jangan menjalankan
+`streamlit run` sebagai Build Command.
 
 1. Push perubahan konfigurasi ke branch `main` di GitHub.
 2. Di Vercel, impor repository `JustNandoo/Uas-AST_KRL` atau buka proyek yang sudah ada.
