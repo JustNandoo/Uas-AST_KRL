@@ -11,11 +11,10 @@ Uas-AST_KRL/
 ├── notebooks/
 │   ├── 01_Data_dan_EDA.ipynb              bagian 1–7: masalah, data, kualitas, EDA, critical thinking, alasan metode
 │   ├── 02_Pemodelan_Forecasting.ipynb     bagian 8–13: preprocessing, split, orde AIC, 4 model, validasi, diagnostik, sensitivitas
-│   └── 03_Evaluasi_dan_Ramalan.ipynb      bagian 14–21: evaluasi uji, ramalan Nov 2026–Des 2027, rekomendasi, kesimpulan, grafik infografis
+│   └── 03_Evaluasi_dan_Ramalan.ipynb      bagian 14–21: evaluasi uji, ramalan Nov 2026–Des 2027, rekomendasi dan kesimpulan
 ├── src/krl.py                             semua logika analisis (dipakai notebook DAN dashboard → hasil selalu sama)
 ├── src/map_view.py                        komponen Leaflet untuk penjelajahan jaringan dan hasil pencarian rute
-├── src/infografis.py                      fungsi grafik infografis (dipanggil notebook 03 bagian 21 → output/figures/info_*.png)
-├── infografis/                            infografis_krl_A3.pdf / .png (final, A3) + salinan HTML
+├── infografis/                            PDF infografis final yang disediakan mahasiswa
 ├── app/streamlit_app.py                   dashboard Streamlit (9 halaman, termasuk Peta & Cari Rute)
 ├── app/dashboard.css                      tema dan komponen antarmuka bersama
 ├── app/leaflet.html                       peta interaktif, popup stasiun, lapisan lintas, dan kontrol tampilan
@@ -84,7 +83,7 @@ python3 -m venv .venv
 | 1 | Dashboard interaktif (Streamlit) | selesai, diuji lokal; belum di-deploy online |
 | 2 | Notebook + dataset | selesai, perlu Anda pelajari dan verifikasi |
 | 3 | Video 5–7 menit | belum |
-| 4 | Infografis 1 halaman | selesai; semua grafiknya dibuat notebook 03 bagian 21 |
+| 4 | Infografis 1 halaman | selesai; memakai PDF final dari mahasiswa |
 | 5 | Dokumentasi AI (PDF/spreadsheet) | sedang berjalan, bagian `[ISI SENDIRI]` belum diisi |
 
 **Materi Critical Thinking (bagian B.3 soal):** notebook 01 bagian 6 dan notebook 03 bagian 19 disusun dari prinsip umum. Sesuaikan dengan materi dosen.

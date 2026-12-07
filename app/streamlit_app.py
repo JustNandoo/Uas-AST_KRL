@@ -1,4 +1,4 @@
-"""Dashboard Streamlit: Peramalan Penumpang KRL Commuter Line Jabodetabek.
+"""Dashboard Streamlit: Peforecasting Penumpang KRL Commuter Line Jabodetabek.
 
 Jalankan dari folder UAS:   streamlit run app/streamlit_app.py
 Tampilan bawaan membaca hasil analisis tersimpan; fitur interaktif memakai modul src/krl.py.
@@ -32,9 +32,9 @@ LAYOUT = dict(margin=dict(l=18, r=28, t=52, b=40), legend=dict(orientation="h", 
 
 st.markdown(f"<style>{(Path(__file__).parent / 'dashboard.css').read_text()}</style>", unsafe_allow_html=True)
 
-MODEL_LABEL = {"Seasonal naive": "Naive musiman", "SARIMA (pandemi dipakai apa adanya)": "SARIMA: pandemi disertakan",
-               "SARIMA (pandemi = data hilang)": "SARIMA: pandemi dilewati",
-               "SARIMAX (pandemi = data hilang) + Lebaran": "SARIMAX + Lebaran"}
+MODEL_LABEL = {"Seasonal naive": "Seasonal Naive", "SARIMA (pandemi dipakai apa adanya)": "SARIMA (dengan data pandemi)",
+               "SARIMA (pandemi = data hilang)": "SARIMA (data pandemi dianggap kosong)",
+               "SARIMAX (pandemi = data hilang) + Lebaran": "SARIMAX (dengan faktor Lebaran)"}
 
 
 def tabel(data, **kwargs):
@@ -133,6 +133,21 @@ def ramalan_cache(nama: str, h: int, alpha: float, sampai: str | None = None):
     return r.tabel(), r.info
 
 
+@st.cache_data(show_spinner="Menyiapkan pemodelan historis")
+def pemodelan_historis_cache(nama: str):
+    if nama == "Seasonal naive":
+        prediksi = harian.shift(12) * s.index.days_in_month
+        return prediksi.dropna()
+    hasil = krl.ramal_model(nama, s, K0, str(s.index[-1].date()), 14, ORDE)
+    k_model = k_dari(tangani_covid=krl.MODEL[nama]["covid"])
+    target = krl.target_latih(s, k_model, str(s.index[-1].date()))
+    prediksi_log = hasil.model.get_prediction(dynamic=False).predicted_mean
+    prediksi = pd.Series(krl.ke_bulanan(prediksi_log, target.index), index=target.index)
+    prediksi = prediksi.where(target.notna())
+    prediksi.iloc[:13] = np.nan
+    return prediksi
+
+
 @st.cache_data(show_spinner="Menghitung ulang validasi dan uji")
 def eksperimen_cache(awal_latih, covid_selesai, tangani_covid, sebelum, sesudah, pakai_lebaran):
     k = k_dari(awal_latih=awal_latih, covid_selesai=covid_selesai, tangani_covid=tangani_covid,
@@ -192,14 +207,14 @@ def reset_peta():
 
 # ============================================================ navigasi
 HALAMAN = ["Ringkasan", "Data & Kualitas", "Eksplorasi Data", "Tahapan & Pemodelan", "Evaluasi Model",
-           "Ramalan Interaktif", "Peta & Cari Rute", "Eksperimen Sensitivitas", "Kesimpulan & Rekomendasi"]
+           "Forecasting Interaktif", "Peta & Cari Rute", "Eksperimen Sensitivitas", "Kesimpulan & Rekomendasi"]
 def buka_halaman(nama):
     st.session_state["halaman"] = nama
 
 
 label_halaman = {"Ringkasan": "Ringkasan", "Data & Kualitas": "Data", "Eksplorasi Data": "Eksplorasi",
                  "Tahapan & Pemodelan": "Pemodelan", "Evaluasi Model": "Evaluasi",
-                 "Ramalan Interaktif": "Ramalan", "Peta & Cari Rute": "Peta & rute",
+                 "Forecasting Interaktif": "Forecasting", "Peta & Cari Rute": "Peta & rute",
                  "Eksperimen Sensitivitas": "Sensitivitas", "Kesimpulan & Rekomendasi": "Kesimpulan"}
 with st.container(key="topbar"):
     logo, menu = st.columns([1.15, 5], vertical_alignment="center")
@@ -218,11 +233,27 @@ uji_terpilih = EV[(EV.tahap == "uji") & (EV.model == TERPILIH)].iloc[0]
 uji_naive = EV[(EV.tahap == "uji") & (EV.model == "Seasonal naive")].iloc[0]
 ram = pd.DataFrame({k: R["ramalan"][k] for k in ["prediksi", "bawah", "atas"]}, index=pd.to_datetime(R["ramalan"]["bulan"]))
 
+ALUR_ANALISIS = ["Ringkasan", "Data & Kualitas", "Eksplorasi Data", "Tahapan & Pemodelan",
+                 "Evaluasi Model", "Forecasting Interaktif", "Kesimpulan & Rekomendasi"]
+PANDUAN = {
+    "Ringkasan": ("1 · Tujuan analisis", "Berapa jumlah perjalanan KRL yang perlu diperkirakan untuk bulan-bulan mendatang?", "Mulai dari tujuan dan hasil utama, lalu telusuri data serta cara memperoleh hasilnya."),
+    "Data & Kualitas": ("2 · Kenali data", "Data apa yang dipakai dan apakah datanya layak dianalisis?", "Data BPS berisi total perjalanan bulanan seluruh jaringan. Peta memakai sumber terpisah dan tidak masuk model."),
+    "Eksplorasi Data": ("3 · Temukan pola", "Bagaimana perjalanan berubah dari waktu ke waktu?", "Amati tren, pandemi, dan Lebaran. Temuan ini menjadi alasan penyiapan data dan pemilihan metode."),
+    "Tahapan & Pemodelan": ("4 · Pilih model", "Model mana yang paling baik pada periode validasi?", "Empat kandidat dibandingkan pada periode yang sama. Model dipilih dari MAPE validasi, lalu diuji pada periode berikutnya."),
+    "Evaluasi Model": ("5 · Periksa hasil", "Seberapa dekat prediksi dengan aktual pada data uji?", "Model sudah dipilih. Sekarang bandingkan prediksinya dengan aktual November 2025–Oktober 2026."),
+    "Forecasting Interaktif": ("6 · Lihat forecasting", "Setelah diuji, berapa perkiraan perjalanan ke depan?", "Model dilatih ulang sampai Oktober 2026 untuk membuat forecasting. Aktual pada periode mendatang belum tersedia."),
+    "Kesimpulan & Rekomendasi": ("7 · Gunakan hasil", "Apa kesimpulan dan bagaimana hasilnya dapat digunakan?", "Hubungkan pola data, hasil evaluasi, dan forecasting dengan rekomendasi serta batas penggunaannya."),
+    "Peta & Cari Rute": ("Fitur tambahan · Peta dan rute", "Bagaimana menelusuri jaringan dan memperkirakan perjalanan?", "Waktu dan tarif adalah perkiraan. Forecasting penumpang tetap untuk seluruh jaringan per bulan, bukan untuk rute tertentu."),
+    "Eksperimen Sensitivitas": ("Analisis tambahan · Uji asumsi", "Apakah hasil tetap masuk akal jika asumsi diubah?", "Bagian ini mendukung penalaran statistik dan pembahasan keterbatasan. Pengaturan utama tidak otomatis berubah."),
+}
+langkah, pertanyaan, tujuan = PANDUAN[hal]
+st.markdown(f'<div class="analysis-guide"><small>{langkah}</small><strong>{pertanyaan}</strong><p>{tujuan}</p></div>', unsafe_allow_html=True)
+
 # ============================================================ 1. RINGKASAN
 if hal == "Ringkasan":
     st.markdown('''<div class="hero"><div class="hero-content"><div class="eyebrow">JABODETABEK &nbsp; / &nbsp; ANGKUTAN PERKOTAAN</div>
                 <h1>Atlas KRL Jabodetabek</h1>
-                <p>Jelajahi jaringan dan pantau pola perjalanan. Ramalan bulanan membantu melihat kebutuhan penumpang ke depan.</p></div>
+                <p>Jelajahi jaringan dan pantau pola perjalanan. Forecasting bulanan membantu melihat kebutuhan penumpang ke depan.</p></div>
                 <div class="hero-aside"><div class="hero-aside-label">RUANG LINGKUP</div><h3>KRL Jabodetabek</h3>
                 <p>Data BPS bulanan mencakup perjalanan di seluruh jaringan. Peta menggunakan data OpenStreetMap.</p>
                 <div class="hero-aside-bottom"><span>DATA AKTUAL</span><b>JAN 2006 — OKT 2026</b></div></div></div>''', unsafe_allow_html=True)
@@ -241,10 +272,10 @@ if hal == "Ringkasan":
     c[0].metric("Total perjalanan", juta(total), f"{angka(persen, 1)}% dari periode sama tahun sebelumnya" if persen is not None else "Tahun pertama pengamatan", delta_color="off")
     c[1].metric("Rata-rata per hari", f"{angka(rata, 0)} rb", "Selama periode tersedia", delta_color="off")
     c[2].metric("Bulan tertinggi", juta(nilai_tahun.max()), id_(nilai_tahun.idxmax().strftime("%B %Y")), delta_color="off")
-    c[3].metric("Akurasi model", f"{angka(uji_terpilih.MAPE)}%", "MAPE pada data uji 2025–2026", delta_color="off")
+    c[3].metric("Rata-rata selisih prediksi (MAPE)", f"{angka(uji_terpilih.MAPE)}%", "Data uji · semakin kecil semakin baik", delta_color="off")
     st.markdown(f'<div class="summary-strip"><div><small>Model terpilih</small><strong>SARIMAX dengan efek Lebaran</strong></div>'
                 f'<div><small>Estimasi total 2026</small><strong>{angka(R["total_tahunan_juta"]["2026"], 1)} juta perjalanan</strong></div>'
-                '<div><small>Periode ramalan</small><strong>November 2026 sampai Desember 2027</strong></div></div>', unsafe_allow_html=True)
+                '<div><small>Periode forecasting</small><strong>November 2026 sampai Desember 2027</strong></div></div>', unsafe_allow_html=True)
 
     st.markdown('<div class="section-kicker">PETA JARINGAN</div>', unsafe_allow_html=True)
     map_title, map_action = st.columns([3, 1], vertical_alignment="center")
@@ -280,7 +311,7 @@ if hal == "Ringkasan":
     st.markdown("Jaringan dan peta dasar: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Garis lintas bersifat skematik; data ini tidak memuat penumpang per stasiun.")
 
     judul, pilihan = st.columns([3, 2], vertical_alignment="center")
-    judul.markdown("#### Perjalanan aktual dan ramalan")
+    judul.markdown("#### Perjalanan aktual dan forecasting")
     periode = pilihan.segmented_control("Periode grafik", ["Sejak 2019", "Seluruh periode"], default="Sejak 2019", label_visibility="collapsed")
     hist = s.loc["2019":] if periode != "Seluruh periode" else s
 
@@ -288,7 +319,7 @@ if hal == "Ringkasan":
     fig.add_trace(go.Scatter(x=hist.index, y=hist / 1000, name="Aktual BPS", line=dict(color=GELAP, width=1.8)))
     fig.add_trace(go.Scatter(x=list(ram.index) + list(ram.index[::-1]), y=list(ram.atas / 1000) + list(ram.bawah[::-1] / 1000),
                              fill="toself", fillcolor="rgba(181,31,53,.15)", line=dict(width=0), name="interval 95%", hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=ram.index, y=ram.prediksi / 1000, name="ramalan", line=dict(color=BIRU, width=2.4)))
+    fig.add_trace(go.Scatter(x=ram.index, y=ram.prediksi / 1000, name="forecasting", line=dict(color=BIRU, width=2.4)))
     if periode == "Seluruh periode":
         tandai(fig)
     else:
@@ -299,12 +330,12 @@ if hal == "Ringkasan":
     grafik(fig)
 
     st.markdown('<div class="section-kicker">JELAJAHI RAMALAN</div>', unsafe_allow_html=True)
-    st.subheader("Ramalan per bulan")
-    st.caption("Pilih bulan untuk melihat ramalan bulanan dan rentang prediksinya. Angka berlaku untuk seluruh jaringan KRL.")
-    bulan_pilihan = st.selectbox("Bulan ramalan", list(ram.index), format_func=lambda t: id_(t.strftime("%B %Y")))
+    st.subheader("Forecasting per bulan")
+    st.caption("Pilih bulan untuk melihat forecasting bulanan dan rentang prediksinya. Angka berlaku untuk seluruh jaringan KRL.")
+    bulan_pilihan = st.selectbox("Bulan forecasting", list(ram.index), format_func=lambda t: id_(t.strftime("%B %Y")))
     v = ram.loc[bulan_pilihan]
     c = st.columns(3)
-    c[0].metric("Ramalan perjalanan", juta(v.prediksi), id_(bulan_pilihan.strftime("%B %Y")), delta_color="off")
+    c[0].metric("Forecasting perjalanan", juta(v.prediksi), id_(bulan_pilihan.strftime("%B %Y")), delta_color="off")
     c[1].metric("Batas bawah 95%", juta(v.bawah), "Interval prediksi", delta_color="off")
     c[2].metric("Batas atas 95%", juta(v.atas), "Interval prediksi", delta_color="off")
     fig_bulan = go.Figure()
@@ -312,21 +343,21 @@ if hal == "Ringkasan":
                                  y=list(ram.atas / 1000) + list(ram.bawah[::-1] / 1000),
                                  fill="toself", fillcolor="rgba(181,31,53,.13)", line=dict(width=0), name="Interval prediksi 95%", hoverinfo="skip"))
     fig_bulan.add_trace(go.Scatter(x=ram.index, y=ram.prediksi / 1000, mode="lines+markers",
-                                 line=dict(color=BIRU, width=2), name="Ramalan"))
+                                 line=dict(color=BIRU, width=2), name="Forecasting"))
     fig_bulan.add_trace(go.Scatter(x=[bulan_pilihan], y=[v.prediksi / 1000], mode="markers",
                                  marker=dict(color=BIRU, size=11, line=dict(color="#fff", width=2)), name="Bulan pilihan"))
     fig_bulan.update_layout(**LAYOUT, height=345, yaxis_title="juta perjalanan per bulan",
                            xaxis=dict(tickmode="array", tickvals=ram.index[::2],
                                       ticktext=[id_(t.strftime("%b %y")) for t in ram.index[::2]]))
     grafik(fig_bulan)
-    st.caption("Ramalan November 2026 sampai Desember 2027 berdasarkan data BPS. Pilihan bulan menyorot hasil yang tersedia.")
+    st.caption("Forecasting November 2026 sampai Desember 2027 berdasarkan data BPS. Pilihan bulan menyorot hasil yang tersedia.")
 
     a, b = st.columns(2)
     with a:
         st.markdown("#### Tujuan analisis")
         st.markdown("""
 Analisis ini memperkirakan jumlah perjalanan KRL Jabodetabek untuk mendukung perencanaan kapasitas.
-Ramalan disertai interval prediksi agar ketidakpastiannya dapat dipertimbangkan.
+Forecasting disertai interval prediksi agar ketidakpastiannya dapat dipertimbangkan.
 
 **Rumusan masalah**
 1. Bagaimana pola penumpang KRL 2006–2026 (tren, musiman, peristiwa)?
@@ -340,7 +371,7 @@ Ramalan disertai interval prediksi agar ketidakpastiannya dapat dipertimbangkan.
 - **Akurasi:** MAPE uji model terpilih **{angka(uji_terpilih.MAPE)}%**, dibandingkan {angka(uji_naive.MAPE)}% pada seasonal naive.
 - **Konteks historis:** perubahan tiket dan tarif pada 2013 serta pandemi 2020 sampai 2022 memengaruhi pola perjalanan.
 """)
-        st.markdown('<div class="peringatan"><b>Batas klaim:</b> ramalan berasal dari pola historis dan tidak memperhitungkan kebijakan baru '
+        st.markdown('<div class="peringatan"><b>Batas klaim:</b> forecasting berasal dari pola historis dan tidak memperhitungkan kebijakan baru '
                     '(tarif, jalur, gangguan besar). Angka adalah jumlah <b>perjalanan</b>, bukan orang unik.</div>', unsafe_allow_html=True)
 
 # ============================================================ 2. DATA & KUALITAS
@@ -371,7 +402,7 @@ elif hal == "Data & Kualitas":
 | Sumber asli dalam tabel BPS | [PT Kereta Api Indonesia](https://www.kai.id/profil-perusahaan), [KAI Commuter](https://commuterline.id/), dan [Dinas Perhubungan DKI Jakarta](https://dishub.jakarta.go.id/) |
 | Target | **Jabodetabek** = penumpang KRL Commuter Line (ribu perjalanan per bulan) |
 | Turunan | rata-rata per hari = bulanan ÷ jumlah hari; log rata-rata per hari = target model |
-| Variabel Lebaran | proporsi hari dalam sebulan pada jendela H-7 sampai H+7 Idul Fitri (kalender perhitungan: [Python holidays](https://holidays.readthedocs.io/en/latest/auto_gen_docs/indonesia/)) |
+| Variabel Lebaran | proporsi hari dalam sebulan dari 7 hari sebelum sampai 7 hari sesudah Idul Fitri (kalender perhitungan: [Python holidays](https://holidays.readthedocs.io/en/latest/auto_gen_docs/indonesia/)) |
 | Periode pandemi | Maret 2020 – Desember 2022 ([pencabutan PPKM, 30 Desember 2022](https://setkab.go.id/presiden-jokowi-umumkan-pencabutan-kebijakan-ppkm/)) |
 """)
 
@@ -404,7 +435,7 @@ elif hal == "Data & Kualitas":
             st.caption("Berita dipakai untuk pencocokan angka. Deret analisis tetap berasal dari tabel BPS.")
         st.markdown('<div class="catatan">Data mengikuti tabel BPS tahun 2006–2026. Titik pada sumber digunakan sebagai pemisah ribuan, sedangkan tanda "-" menunjukkan data kosong.</div>', unsafe_allow_html=True)
 
-    st.markdown("#### Anomali (perubahan bulanan ekstrem, aturan IQR ×3) dan penjelasannya")
+    st.markdown("#### Bulan dengan perubahan perjalanan yang sangat besar")
     dlog = np.log(harian).diff()
     q1, q3 = dlog.quantile([.25, .75])
     anom = dlog[(dlog < q1 - 3 * (q3 - q1)) | (dlog > q3 + 3 * (q3 - q1))]
@@ -414,7 +445,7 @@ elif hal == "Data & Kualitas":
     tabel(pd.DataFrame({"bulan": anom.index.strftime("%b %Y").map(id_), "perubahan_%": ((np.exp(anom) - 1) * 100).round(1).values,
                                "penumpang_ribu": s[anom.index].values, "penjelasan": [penjelasan.get(f"{t:%Y-%m}", "") for t in anom.index]}),
                  hide_index=True, width="stretch")
-    st.caption("Semua anomali punya penjelasan nyata, sehingga tidak dihapus sebagai salah catat.")
+    st.caption("Perubahan ekstrem bertepatan dengan perubahan layanan atau pandemi. Data tetap dipertahankan; periode pandemi ditangani khusus saat pemodelan.")
 
     st.markdown("#### Tabel data")
     rentang = st.slider("Rentang tahun", 2006, int(s.index[-1].year), (2023, int(s.index[-1].year)))
@@ -494,29 +525,31 @@ elif hal == "Eksplorasi Data":
         st.markdown("#### Pemisahan tren, musiman, dan residual")
         st.caption("Periode 2014–2019. Tren, pola musiman, dan variasi yang belum terjelaskan ditampilkan pada panel terpisah.")
         st.image(str(ROOT / "output/figures/04_stl.png"), width="stretch")
-        st.markdown("#### Autokorelasi dan stasioneritas")
-        st.caption("ACF/PACF sampai lag 30 menunjukkan hubungan antarpengamatan untuk menentukan struktur model.")
+        st.markdown("#### Apakah pola data cocok untuk model?")
+        st.caption("ACF/PACF memeriksa hubungan perjalanan bulan ini dengan bulan-bulan sebelumnya. Hasilnya membantu menentukan bentuk SARIMA.")
         st.image(str(ROOT / "output/figures/05_acf_pacf.png"), width="stretch")
         from statsmodels.tsa.stattools import adfuller, kpss
         y = np.log(harian.loc["2014":"2019"])
         hasil_uji = [{"Deret": nama, "ADF p": adfuller(x, autolag="AIC")[1], "KPSS p": kpss(x, regression="c", nlags="auto")[1]}
                      for nama, x in [("Log level", y), ("Selisih pertama", y.diff().dropna())]]
         tabel(pd.DataFrame(hasil_uji).round(3), hide_index=True, width="stretch")
-        st.caption("Kedua uji belum memberi kesimpulan yang sama. Model memakai d = 1; pembedaan musiman dibandingkan melalui AIC.")
+        st.caption("Uji ADF dan KPSS belum sepakat bahwa data cukup stabil. Model memakai perubahan dari bulan sebelumnya (d = 1); bentuk musiman dibandingkan dengan AIC pada data latih.")
 
 # ============================================================ 4. TAHAPAN & PEMODELAN
 elif hal == "Tahapan & Pemodelan":
     st.title("Pemodelan perjalanan KRL")
-    st.caption("Dari penyiapan data hingga pemilihan model dan pemeriksaan ketepatan ramalan.")
-    pendek = {"Seasonal naive": "Naive musiman",
-              "SARIMA (pandemi dipakai apa adanya)": "SARIMA: pandemi disertakan",
-              "SARIMA (pandemi = data hilang)": "SARIMA: pandemi dilewati",
-              "SARIMAX (pandemi = data hilang) + Lebaran": "SARIMAX + Lebaran"}
+    st.caption("Dari penyiapan data hingga pemilihan model dan pemeriksaan ketepatan forecasting.")
+    st.markdown(
+        "**Mengapa memakai SARIMA dan SARIMAX?** Data berbentuk urutan bulanan, memiliki tren dan pola tahunan. "
+        "SARIMA mempelajari hubungan antarbulan; SARIMAX menambahkan informasi Lebaran. "
+        "Seasonal Naive menjadi pembanding sederhana: memakai rata-rata harian bulan yang sama setahun sebelumnya."
+    )
+    pendek = MODEL_LABEL
     tab_data, tab_model, tab_cek = st.tabs(["1. Penyiapan data", "2. Pemilihan model", "3. Pemeriksaan model"])
     with tab_data:
-        langkah = [("Target harian", "Jumlah bulanan dibagi jumlah hari, kemudian diubah ke skala log."),
-                   ("Patahan struktural", "Latih mulai Januari 2014. Maret 2020–Desember 2022 dianggap hilang."),
-                   ("Kalender Lebaran", "Tambahkan proporsi hari H-7 sampai H+7 Idul Fitri dalam setiap bulan.")]
+        langkah = [("Samakan dasar perbandingan", "Jumlah perjalanan bulanan dibagi jumlah hari agar Februari bisa dibandingkan dengan bulan lain. Skala log membantu pemodelan."),
+                   ("Perubahan pola perjalanan", "Latih mulai Januari 2014. Maret 2020–Desember 2022 dianggap hilang."),
+                   ("Perhitungkan Lebaran", "Model diberi informasi hari di sekitar Idul Fitri, dari 7 hari sebelum hingga 7 hari sesudahnya. Tanggalnya bergeser setiap tahun.")]
         for col, (judul, isi) in zip(st.columns(3), langkah):
             col.markdown(f'<div class="kartu langkah"><h4>{judul}</h4>{isi}</div>', unsafe_allow_html=True)
         st.markdown("#### Target yang masuk ke model")
@@ -534,31 +567,140 @@ elif hal == "Tahapan & Pemodelan":
             ("Uji", "Nov 2025 – Okt 2026", "Mengukur akurasi akhir setelah model dipilih.")]):
             col.markdown(f'<div class="kartu langkah"><h4>{judul}</h4><b>{periode}</b><br>{isi}</div>', unsafe_allow_html=True)
     with tab_model:
-        st.markdown("#### Model mana yang paling kecil galatnya?")
-        st.caption("MAPE adalah rata-rata galat persentase absolut. Nilai lebih kecil berarti ramalan lebih dekat ke aktual.")
+        st.markdown(
+            '<div class="catatan"><b>Tahap pemilihan model.</b> Nilai di sini adalah MAPE validasi '
+            '(November 2024–Oktober 2025). Nilai ini dipakai untuk memilih model. '
+            'MAPE uji pada halaman Evaluasi berasal dari periode berikutnya, sehingga angkanya dapat berbeda.</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown("#### Model mana yang memiliki nilai MAPE paling kecil?")
+        st.caption("Perbandingan pada data validasi · November 2024–Oktober 2025. Nilai lebih kecil menunjukkan prediksi lebih akurat.")
         val = EV[EV.tahap == "validasi"].set_index("model").loc[list(krl.MODEL)]
-        fig = go.Figure(go.Bar(x=val.MAPE, y=[pendek[m].replace(": ", ":<br>") for m in val.index], orientation="h",
-                              marker_color=[BIRU if m == TERPILIH else "#bac3bb" for m in val.index],
-                              text=[f"{angka(v)}%" for v in val.MAPE], textposition="outside", cliponaxis=False))
-        fig.update_layout(**LAYOUT, height=300, showlegend=False, yaxis_autorange="reversed",
-                          xaxis=dict(title="MAPE validasi (%)", range=[0, val.MAPE.max() * 1.3]))
-        grafik(fig)
-        st.markdown(f'<div class="catatan"><b>Terpilih: SARIMAX + Lebaran.</b> MAPE validasi {angka(val.loc[TERPILIH, "MAPE"])}%. Data uji tidak dipakai untuk memilih model.</div>', unsafe_allow_html=True)
-        st.markdown("#### Seperti apa hasil ramalannya?")
-        pembanding = st.selectbox("Bandingkan dengan", [m for m in krl.MODEL if m != TERPILIH],
-                                 format_func=lambda m: pendek[m], key="pembanding_validasi")
-        aktual = s.loc["2022-06":"2025-10"]
-        fig = go.Figure(go.Scatter(x=aktual.index, y=aktual / 1000, name="Aktual BPS",
-                                  line=dict(color=GELAP, width=2)))
-        for r in P["ramalan"]["validasi"]:
-            if r["model"] in [TERPILIH, pembanding]:
-                fig.add_trace(go.Scatter(x=pd.to_datetime(r["bulan"]), y=np.asarray(r["prediksi"]) / 1000,
-                                         name=pendek[r["model"]], mode="lines",
-                                         line=dict(color=BIRU if r["model"] == TERPILIH else "#64808a",
-                                                   width=2, dash="solid" if r["model"] == TERPILIH else "dash")))
-        fig.update_layout(**LAYOUT, height=360, yaxis_title="juta perjalanan per bulan")
-        grafik(fig)
-        st.caption("Bandingkan model terpilih dan satu pembanding terhadap perjalanan aktual pada periode validasi.")
+        peringkat = val.sort_values("MAPE")
+        mape_terpilih = float(val.loc[TERPILIH, "MAPE"])
+        mape_naive = float(val.loc["Seasonal naive", "MAPE"])
+        penurunan = (mape_naive - mape_terpilih) / mape_naive * 100
+        with st.container(key="model_comparison"):
+            st.markdown(
+                f'<div class="model-result">'
+                f'<div><span class="model-badge">MODEL TERPILIH</span>'
+                f'<h3>{escape(pendek[TERPILIH])}</h3>'
+                f'<p>MAPE {angka(penurunan, 1)}% lebih rendah dibanding Seasonal Naive.</p></div>'
+                f'<div class="model-score"><span>MAPE validasi</span>'
+                f'<strong>{angka(mape_terpilih)}<small>%</small></strong></div></div>',
+                unsafe_allow_html=True,
+            )
+            label_model = [pendek[m].replace(" (", "<br>(") for m in peringkat.index]
+            fig = go.Figure(go.Bar(
+                x=peringkat.MAPE,
+                y=label_model,
+                orientation="h",
+                width=0.46,
+                marker=dict(
+                    color=[BIRU if m == TERPILIH else "#B5C5D0" for m in peringkat.index],
+                    line_width=0,
+                    cornerradius=4,
+                ),
+                text=[f"<b>{angka(v)}%</b>" for v in peringkat.MAPE],
+                textposition="outside",
+                textfont=dict(size=13, color="#334F60"),
+                cliponaxis=False,
+                hovertemplate="%{y}<br>MAPE validasi: %{x:.2f}%<extra></extra>",
+            ))
+            fig.update_layout(
+                height=310,
+                margin=dict(l=12, r=65, t=16, b=48),
+                font=dict(family="Arial, sans-serif", size=12, color="#536B7A"),
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                showlegend=False,
+                separators=",.",
+                hoverlabel=dict(bgcolor="white", font_color="#24343F"),
+                xaxis=dict(
+                    title=dict(text="MAPE validasi (%)", font_size=11, standoff=16),
+                    range=[0, peringkat.MAPE.max() * 1.18],
+                    ticksuffix="%", dtick=1,
+                    showgrid=True, gridcolor="#EDF1F4", zeroline=False,
+                    tickfont_size=11, fixedrange=True,
+                ),
+                yaxis=dict(
+                    autorange="reversed", showgrid=False, zeroline=False,
+                    automargin=True, tickfont_size=12, fixedrange=True,
+                ),
+            )
+            st.plotly_chart(fig, width="stretch", theme=None,
+                            config={"displayModeBar": False, "responsive": True})
+            st.markdown(
+                '<div class="model-footnote"><span class="model-legend-dot"></span>'
+                'Merah: model terpilih <span class="model-footnote-separator">·</span> '
+                'Pemilihan berdasarkan MAPE validasi; data uji dipakai untuk evaluasi akhir.</div>',
+                unsafe_allow_html=True,
+            )
+        st.markdown("#### Aktual, pemodelan, dan proyeksi")
+        kontrol_model, kontrol_waktu = st.columns([2, 1])
+        model_grafik = kontrol_model.selectbox(
+            "Model pada grafik", list(krl.MODEL),
+            index=list(krl.MODEL).index(TERPILIH), format_func=lambda m: MODEL_LABEL[m],
+            key="model_grafik_pemodelan",
+        )
+        sejak = kontrol_waktu.selectbox("Tampilkan sejak", [2015, 2019, 2023, 2024], index=2)
+        aktual = s.loc[str(sejak):]
+        historis = pemodelan_historis_cache(model_grafik).loc[str(sejak):]
+        proyeksi, _ = ramalan_cache(model_grafik, 14, 0.05)
+        warna_aktual, warna_model, warna_proyeksi = "#5574A2", "#C4775D", "#8E81AA"
+        fig = go.Figure()
+        if "batas_bawah" in proyeksi:
+            fig.add_trace(go.Scatter(
+                x=list(proyeksi.index) + list(proyeksi.index[::-1]),
+                y=list(proyeksi.batas_atas / 1000) + list(proyeksi.batas_bawah[::-1] / 1000),
+                fill="toself", fillcolor="rgba(196,119,93,.13)",
+                line=dict(width=0), name="Interval prediksi 95%", hoverinfo="skip",
+                legendrank=4,
+            ))
+        for x, y, nama, warna in [
+            (aktual.index, aktual / 1000, "Aktual BPS", warna_aktual),
+            (historis.index, historis / 1000, "Pemodelan historis (data pelatihan)", warna_model),
+        ]:
+            fig.add_trace(go.Scatter(
+                x=x, y=y, name=nama, mode="lines+markers", connectgaps=False,
+                line=dict(color=warna, width=2.5),
+                marker=dict(size=5, line=dict(color="white", width=1)),
+                legendrank=1 if nama == "Aktual BPS" else 2,
+                hovertemplate="%{x|%b %Y}<br>%{y:.2f} juta<extra>" + nama + "</extra>",
+            ))
+        fig.add_trace(go.Scatter(
+            x=[s.index[-1], *proyeksi.index],
+            y=[s.iloc[-1] / 1000, *(proyeksi.prediksi / 1000)],
+            name="Proyeksi ke depan", mode="lines+markers",
+            line=dict(color=warna_proyeksi, width=2.8, dash="dash"),
+            marker=dict(size=5, line=dict(color="white", width=1)), legendrank=3,
+            hovertemplate="%{x|%b %Y}<br>%{y:.2f} juta<extra>Proyeksi ke depan</extra>",
+        ))
+        batas_proyeksi = s.index[-1] + pd.Timedelta(days=15)
+        fig.add_vline(x=batas_proyeksi, line_dash="dash", line_color="#BAC8D5", line_width=1)
+        fig.add_annotation(x=batas_proyeksi, y=1.06, yref="paper", text="Mulai proyeksi",
+                           showarrow=False, font=dict(size=11, color="#7C8C9C"), xanchor="left")
+        fig.update_layout(
+            height=440, margin=dict(l=16, r=24, t=40, b=85),
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="Arial, sans-serif", size=12, color="#62778C"),
+            separators=",.", hovermode="x unified",
+            legend=dict(orientation="h", x=0, y=-.22, font_size=11),
+            xaxis=dict(showgrid=False, zeroline=False, dtick="M6", tickformat="%b %Y"),
+            yaxis=dict(title="Juta perjalanan per bulan", gridcolor="#E4EAF0", zeroline=False),
+        )
+        st.plotly_chart(fig, width="stretch", theme=None,
+                        config={"displayModeBar": False, "responsive": True})
+        st.caption(
+            "Biru: aktual BPS. Jingga: pemodelan historis. Ungu putus-putus: proyeksi November 2026–Desember 2027. "
+            "Area berwarna menunjukkan interval prediksi 95% jika tersedia."
+        )
+        st.caption(
+            "Pemodelan historis merupakan prediksi satu langkah dengan parameter yang diestimasi dari seluruh data historis, "
+            "sehingga kedekatannya dengan aktual bukan ukuran akurasi data baru. "
+            "Untuk Seasonal Naive, prediksi memakai rata-rata harian bulan yang sama tahun sebelumnya. "
+            "Akurasi pada data yang tidak dipakai melatih model dapat dilihat di halaman Evaluasi."
+        )
         with st.expander("Orde model dan tabel hasil validasi"):
             g = st.selectbox("Model untuk rincian AIC", list(P["grid"]), format_func=lambda m: pendek[m])
             tabel(pd.DataFrame(P["grid"][g])[["order", "seasonal", "AIC", "BIC"]], hide_index=True, width="stretch")
@@ -567,9 +709,9 @@ elif hal == "Tahapan & Pemodelan":
     with tab_cek:
         st.markdown("#### Apakah masih ada pola yang terlewat?")
         dg = P["diagnostik"]
-        st.markdown('<div class="catatan"><b>Autokorelasi residual tidak terdeteksi oleh uji Ljung-Box.</b> Normalitas residual ditolak oleh Jarque-Bera, sehingga ketepatan interval saat kejadian ekstrem tetap menjadi keterbatasan.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="catatan"><b>Pola berulang pada sisa kesalahan prediksi tidak terdeteksi oleh uji Ljung-Box.</b> Namun, ada selisih yang ekstrem (uji Jarque-Bera). Karena itu, rentang prediksi tetap perlu digunakan dengan hati-hati.</div>', unsafe_allow_html=True)
         st.image(str(ROOT / "output/figures/09_residual.png"), width="stretch",
-                 caption="Residual model, hubungan antarresidual, dan distribusi galat.")
+                 caption="Residual model, hubungan antarresidual, dan distribusi selisih.")
         c = st.columns(3)
         c[0].metric("Ljung-Box, lag 12", angka(dg["ljung_box_p12"], 3), "p-value", delta_color="off")
         c[1].metric("Ljung-Box, lag 24", angka(dg["ljung_box_p24"], 3), "p-value", delta_color="off")
@@ -581,67 +723,111 @@ elif hal == "Tahapan & Pemodelan":
         c = st.columns(2)
         c[0].metric("MAPE validasi", f"{angka(nilai.MAPE_validasi)}%", delta_color="off")
         c[1].metric("MAPE uji", f"{angka(nilai.MAPE_uji)}%", delta_color="off")
-        st.caption("Perbandingan ini menjelaskan ketahanan hasil terhadap keputusan analisis. Model tidak dipilih berdasarkan galat data uji.")
+        st.caption("Perbandingan ini menjelaskan ketahanan hasil terhadap keputusan analisis. Model tidak dipilih berdasarkan selisih data uji.")
         with st.expander("Tabel seluruh skenario dan koefisien model"):
             tabel(sens.round(3), width="stretch")
             tabel(pd.DataFrame(P["koefisien_terpilih"]).T.round(4), width="stretch")
 
 # ============================================================ 5. EVALUASI
 elif hal == "Evaluasi Model":
-    st.title("Evaluasi model")
-    st.caption("Nov 2025 – Okt 2026. Data uji dipakai sekali, sesudah model dipilih dari validasi.")
-    c = st.columns(5)
-    c[0].metric("MAPE", f"{angka(uji_terpilih.MAPE)}%", f"{angka(uji_terpilih.MAPE - uji_naive.MAPE)} poin vs naive", delta_color="inverse")
-    c[1].metric("MAE", f"{angka(uji_terpilih.MAE, 0)} rb", delta_color="off")
-    c[2].metric("RMSE", f"{angka(uji_terpilih.RMSE, 0)} rb", delta_color="off")
-    c[3].metric("Bias", f"{angka(uji_terpilih.Bias, 0)} rb", "negatif = terlalu rendah", delta_color="off")
-    c[4].metric("Cakupan interval 95%", f"{angka(100 * uji_terpilih.cakupan_interval, 0)}%", "12 dari 12 bulan" if uji_terpilih.cakupan_interval == 1 else "",
-                delta_color="off")
-
-    tb = EV.pivot(index="model", columns="tahap", values="MAPE")[["validasi", "uji"]].rename(columns=lambda c: f"MAPE {c} (%)")
-    tb = tb.join(EV[EV.tahap == "uji"].set_index("model")[["MAE", "RMSE", "Bias", "cakupan_interval"]]).loc[list(krl.MODEL)]
-    tabel(tb.round(3), width="stretch")
-
-    pembanding_uji = st.selectbox("Model pembanding", [m for m in krl.MODEL if m != TERPILIH], format_func=lambda m: MODEL_LABEL[m], key="pembanding_uji")
-    pilih = [TERPILIH, pembanding_uji]
-    tampil_int = st.toggle("Tampilkan interval 95%", value=True)
+    st.title("Seberapa dekat prediksi dengan aktual?")
+    st.caption(f"Model yang dievaluasi: {MODEL_LABEL[TERPILIH]}. Periode uji: November 2025–Oktober 2026.")
+    nilai_validasi = float(EV[(EV.tahap == "validasi") & (EV.model == TERPILIH)].iloc[0].MAPE)
+    with st.container(key="evaluation_story"):
+        st.markdown("#### Mengapa ada dua nilai MAPE?")
+        kiri, kanan = st.columns(2)
+        kiri.metric("1. MAPE validasi · memilih model", f"{angka(nilai_validasi)}%",
+                    "Nov 2024–Okt 2025", delta_color="off")
+        kanan.metric("2. MAPE uji · menilai hasil akhir", f"{angka(uji_terpilih.MAPE)}%",
+                     "Nov 2025–Okt 2026", delta_color="off")
+        st.markdown(
+            "**Keduanya mengukur rata-rata besar selisih prediksi dalam persen, tetapi pada periode berbeda.** "
+            "Setelah model dipilih dari validasi, model dilatih ulang sampai Oktober 2025 untuk memprediksi 12 bulan berikutnya. "
+            "Karena data pelatihan dan bulan yang diprediksi berubah, nilai MAPE juga dapat berubah. "
+            "**Untuk hasil akhir proyek, gunakan MAPE data uji. Nilai lebih kecil berarti prediksi lebih dekat ke aktual.**"
+        )
+    st.markdown("#### 1. Hasil utama pada data uji")
+    c = st.columns(3)
+    c[0].metric("Rata-rata selisih (%) · MAPE", f"{angka(uji_terpilih.MAPE)}%")
+    c[1].metric("Rata-rata selisih jumlah · MAE", f"{angka(uji_terpilih.MAE / 1000)} juta", "perjalanan per bulan", delta_color="off")
+    c[2].metric("MAPE pembanding · Seasonal Naive", f"{angka(uji_naive.MAPE)}%")
+    st.caption("MAPE memakai besar selisih tanpa tanda positif/negatif. MAE menyatakan besar selisih yang sama dalam jumlah perjalanan. Keduanya semakin baik jika lebih kecil.")
+    st.markdown("#### 2. Bandingkan prediksi dengan aktual")
+    pembanding_uji = st.selectbox("Tambahkan model pembanding", [m for m in krl.MODEL if m != TERPILIH],
+                                 index=0, format_func=lambda m: MODEL_LABEL[m], key="pembanding_uji")
+    tampil_int = st.toggle("Tampilkan rentang prediksi 95% model terpilih", value=True)
     uji = {r["model"]: r for r in P["ramalan"]["uji"]}
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=s.loc["2023":].index, y=s.loc["2023":] / 1000, name="aktual", line=dict(color=GELAP, width=2)))
-    for m in pilih:
-        r = uji[m]
-        x = pd.to_datetime(r["bulan"])
-        if tampil_int and r["bawah"]:
-            fig.add_trace(go.Scatter(x=list(x) + list(x[::-1]), y=list(np.array(r["atas"]) / 1000) + list(np.array(r["bawah"])[::-1] / 1000),
-                                     fill="toself", fillcolor="rgba(181,31,53,.10)" if m == TERPILIH else "rgba(138,148,166,.10)",
-                                     line=dict(width=0), name=f"interval {m}", hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Scatter(x=x, y=np.array(r["prediksi"]) / 1000, name=m, line=dict(color=WARNA_MODEL[m], width=2.2), mode="lines+markers"))
-    fig.update_layout(**LAYOUT, height=430, yaxis_title="juta perjalanan")
-    grafik(fig)
-
     r = uji[TERPILIH]
     x = pd.to_datetime(r["bulan"])
-    galat = pd.DataFrame({"bulan": x.strftime("%b %Y").map(id_), "aktual": s.loc[x].values, "ramalan": r["prediksi"],
-                          "galat_%": (np.array(r["prediksi"]) / s.loc[x].values - 1) * 100, "jendela_lebaran": krl.fitur_lebaran(x).values})
-    a, b = st.tabs(["Galat per bulan", "Interpretasi hasil"])
-    with a:
-        fig = go.Figure(go.Bar(x=galat.bulan, y=galat["galat_%"], marker_color=[MERAH if l > 0 else BIRU for l in galat.jendela_lebaran],
-                               text=[f"{angka(v, 1)}%" for v in galat["galat_%"]], textposition="outside"))
-        fig.update_layout(**LAYOUT, height=330, yaxis_title="galat ramalan (%)", title="Galat per bulan (merah = bulan Lebaran)")
-        grafik(fig)
-    with b:
-        st.markdown("#### Membaca hasil")
-        st.markdown(f"""
-- Model terpilih juga **terbaik di uji** menurut MAPE dan MAE, jadi pilihan di validasi terkonfirmasi.
-- RMSE-nya sedikit di atas SARIMA tanpa Lebaran karena ada beberapa bulan dengan galat besar.
-- Galat terbesar **Maret 2026 ({angka(galat['galat_%'].iloc[4], 1)}%)**, bulan Lebaran. Penurunan nyata lebih kecil daripada pola rata-rata,
-  jadi efek Lebaran tidak sama setiap tahun.
-- Cakupan interval 100% pada 12 bulan **belum membuktikan** interval selalu tepat.
-""")
+    aktual_uji = s.loc[x]
+    fig = go.Figure()
+    if tampil_int and r["bawah"] is not None:
+        fig.add_trace(go.Scatter(
+            x=list(x) + list(x[::-1]),
+            y=list(np.asarray(r["atas"]) / 1000) + list(np.asarray(r["bawah"])[::-1] / 1000),
+            fill="toself", fillcolor="rgba(181,31,53,.10)", line=dict(width=0),
+            name="Rentang prediksi 95%", hoverinfo="skip", legendrank=4,
+        ))
+    fig.add_trace(go.Scatter(x=x, y=aktual_uji / 1000, name="Aktual BPS",
+                             line=dict(color="#5574A2", width=3), mode="lines+markers", legendrank=1))
+    for m in [TERPILIH, pembanding_uji]:
+        rr = uji[m]
+        fig.add_trace(go.Scatter(
+            x=pd.to_datetime(rr["bulan"]), y=np.asarray(rr["prediksi"]) / 1000,
+            name="Prediksi model terpilih" if m == TERPILIH else MODEL_LABEL[m],
+            line=dict(color=BIRU if m == TERPILIH else "#8C9AA4", width=2.4,
+                      dash="solid" if m == TERPILIH else "dash"),
+            mode="lines+markers", legendrank=2 if m == TERPILIH else 3,
+        ))
+    fig.update_layout(**LAYOUT, height=400, yaxis_title="Juta perjalanan per bulan")
+    grafik(fig)
+    st.caption("Semua garis prediksi dibuat tanpa memakai aktual pada periode uji. Garis yang lebih dekat ke aktual memiliki selisih lebih kecil. Area berwarna adalah rentang prediksi model terpilih.")
+    pred = np.asarray(r["prediksi"])
+    selisih_persen = (pred / aktual_uji.to_numpy() - 1) * 100
+    per_bulan = pd.DataFrame({
+        "Bulan": x.strftime("%b %Y").map(id_),
+        "Aktual (juta)": aktual_uji.to_numpy() / 1000,
+        "Prediksi (juta)": pred / 1000,
+        "Selisih (juta)": (pred - aktual_uji.to_numpy()) / 1000,
+        "Selisih (%)": selisih_persen,
+    })
+    terbesar = int(np.argmax(np.abs(selisih_persen)))
+    st.markdown("#### 3. Pada bulan mana prediksi paling berbeda?")
+    fig = go.Figure(go.Bar(
+        x=per_bulan.Bulan, y=selisih_persen,
+        marker_color=["#C4775D" if v > 0 else "#5574A2" for v in selisih_persen],
+        text=[f"{angka(v, 1)}%" for v in selisih_persen], textposition="outside",
+    ))
+    fig.add_hline(y=0, line_color="#A5B4BF", line_width=1)
+    fig.update_layout(**LAYOUT, height=310, yaxis_title="(Prediksi − aktual) ÷ aktual (%)")
+    grafik(fig)
+    st.caption("Di atas nol: prediksi terlalu tinggi. Di bawah nol: prediksi terlalu rendah. Semakin dekat ke nol semakin baik. MAPE adalah rata-rata besar selisih ini setelah tanda negatif diabaikan.")
+    st.markdown(
+        f'<div class="catatan"><b>Selisih persentase terbesar: {per_bulan.Bulan.iloc[terbesar]} '
+        f'({angka(selisih_persen[terbesar])}%).</b> Model terpilih memiliki MAPE uji '
+        f'{angka(uji_terpilih.MAPE)}%, dibandingkan {angka(uji_naive.MAPE)}% pada Seasonal Naive. '
+        'Ini hasil pada satu periode uji, sehingga belum menjamin kinerja yang sama untuk semua periode mendatang.</div>',
+        unsafe_allow_html=True,
+    )
+    with st.expander("Lihat angka aktual dan prediksi setiap bulan"):
+        tabel(per_bulan, width="stretch")
+    with st.expander("Bandingkan empat model pada periode uji yang sama"):
+        tb = EV[EV.tahap == "uji"].set_index("model").loc[list(krl.MODEL), ["MAPE", "MAE", "RMSE", "Bias", "cakupan_interval"]]
+        tabel(tb, width="stretch")
+        st.caption("MAE, RMSE, dan Bias pada tabel memakai ribu perjalanan. Tanda kosong berarti interval tidak disediakan untuk model tersebut.")
+    with st.expander("Ukuran tambahan: RMSE, Bias, dan rentang prediksi"):
+        st.markdown(
+            f"- **RMSE: {angka(uji_terpilih.RMSE / 1000)} juta perjalanan.** Memberi bobot lebih besar pada selisih yang besar. "
+            "SARIMA dengan data pandemi dianggap kosong memiliki RMSE lebih rendah; model terpilih unggul pada MAPE dan MAE.\n"
+            f"- **Bias: {angka(uji_terpilih.Bias / 1000)} juta perjalanan.** Rata-rata prediksi dikurangi aktual; "
+            "nilai negatif berarti prediksi cenderung lebih rendah.\n"
+            f"- **Aktual di dalam rentang prediksi 95%: {angka(uji_terpilih.cakupan_interval * 100, 0)}%.** "
+            "Cakupan pada 12 bulan ini tidak menjamin rentang akan selalu sesuai pada periode berikutnya."
+        )
 
 # ============================================================ 6. RAMALAN INTERAKTIF
-elif hal == "Ramalan Interaktif":
-    st.title("Ramalan penumpang")
+elif hal == "Forecasting Interaktif":
+    st.title("Forecasting penumpang")
     st.caption("Atur model, jumlah bulan, dan interval prediksi. Model menggunakan data sampai Oktober 2026.")
     c1, c2, c3 = st.columns([2, 1, 1])
     model = c1.selectbox("Model", list(krl.MODEL), index=list(krl.MODEL).index(TERPILIH), format_func=lambda m: MODEL_LABEL[m])
@@ -651,18 +837,29 @@ elif hal == "Ramalan Interaktif":
 
     sama = (model == TERPILIH and h == len(ram) and tingkat == 95 and np.allclose(tab.prediksi.round(1), ram.prediksi, atol=0.11))
     if sama:
-        st.caption("Hasil sesuai dengan analisis utama. Interval menunjukkan rentang ketidakpastian ramalan.")
+        st.caption("Hasil sesuai dengan analisis utama. Interval menunjukkan rentang ketidakpastian forecasting.")
     elif model == TERPILIH and h == len(ram) and tingkat == 95:
         st.error("Hasil analisis perlu diperbarui. Hubungi pengelola dashboard.")
 
     tampil_sejak = st.slider("Tampilkan data sejak", 2006, 2025, 2019)
     fig = go.Figure()
     hist = s.loc[str(tampil_sejak):]
-    fig.add_trace(go.Scatter(x=hist.index, y=hist / 1000, name="aktual", line=dict(color=GELAP, width=1.8)))
+    fig.add_trace(go.Scatter(x=hist.index, y=hist / 1000, name="Aktual BPS", line=dict(color=GELAP, width=1.8)))
+    hasil_uji = next(r for r in P["ramalan"]["uji"] if r["model"] == model)
+    bulan_uji = pd.to_datetime(hasil_uji["bulan"])
+    prediksi_uji = pd.Series(hasil_uji["prediksi"], index=bulan_uji)
+    tampil_uji = prediksi_uji.loc[str(tampil_sejak):]
+    fig.add_trace(go.Scatter(
+        x=tampil_uji.index, y=tampil_uji / 1000,
+        name="Prediksi pada data uji", mode="lines+markers",
+        line=dict(color="#287FA3", width=2.6, dash="dash"),
+        marker=dict(size=5),
+        hovertemplate="%{x|%b %Y}<br>Prediksi uji: %{y:.2f} juta<extra></extra>",
+    ))
     if "batas_bawah" in tab:
         fig.add_trace(go.Scatter(x=list(tab.index) + list(tab.index[::-1]), y=list(tab.batas_atas / 1000) + list(tab.batas_bawah[::-1] / 1000),
                                  fill="toself", fillcolor="rgba(181,31,53,.15)", line=dict(width=0), name=f"interval {tingkat}%", hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=tab.index, y=tab.prediksi / 1000, name="ramalan", line=dict(color=WARNA_MODEL[model], width=2.4), mode="lines+markers"))
+    fig.add_trace(go.Scatter(x=tab.index, y=tab.prediksi / 1000, name="Forecasting ke depan", line=dict(color=WARNA_MODEL[model], width=2.4), mode="lines+markers"))
     fitri = krl.tanggal_idul_fitri()
     for t, d in fitri.items():
         if tab.index[0] <= d <= tab.index[-1] + pd.offsets.MonthEnd(0):
@@ -671,22 +868,47 @@ elif hal == "Ramalan Interaktif":
     fig.update_layout(**LAYOUT, height=440, yaxis_title="juta perjalanan")
     grafik(fig)
 
+    aktual_uji = s.reindex(bulan_uji)
+    selisih_uji = prediksi_uji - aktual_uji
+    mape_uji = (selisih_uji.abs() / aktual_uji).mean() * 100
+    bulan_selisih_terbesar = (selisih_uji.abs() / aktual_uji).idxmax()
+    st.caption(
+        "Garis biru putus-putus: prediksi November 2025–Oktober 2026 dari model yang dilatih "
+        "sampai Oktober 2025, dibandingkan dengan aktual BPS. "
+        "Garis forecasting ke depan belum dapat dinilai karena data aktualnya belum tersedia."
+    )
+    c_uji = st.columns(3)
+    c_uji[0].metric("MAPE data uji", f"{angka(mape_uji)}%")
+    c_uji[1].metric("Rata-rata selisih absolut", f"{angka(selisih_uji.abs().mean() / 1000, 2)} juta")
+    c_uji[2].metric("Selisih persentase terbesar", id_(f"{bulan_selisih_terbesar:%B %Y}"),
+                    f"{angka((selisih_uji.abs() / aktual_uji).max() * 100)}%", delta_color="off")
+    with st.expander("Bandingkan prediksi dengan aktual per bulan"):
+        cek_uji = pd.DataFrame({
+            "Aktual (juta)": aktual_uji / 1000,
+            "Prediksi (juta)": prediksi_uji / 1000,
+            "Selisih (juta)": selisih_uji / 1000,
+            "Selisih absolut (%)": selisih_uji.abs() / aktual_uji * 100,
+        })
+        cek_uji.index = cek_uji.index.strftime("%b %Y").map(id_)
+        cek_uji.index.name = "Bulan"
+        tabel(cek_uji, width="stretch")
+
     out = tab.copy()
     out["rata2_per_hari_ribu"] = out.prediksi / out.index.days_in_month
     out["jendela_lebaran"] = krl.fitur_lebaran(out.index).values
-    a, b = st.tabs(["Tabel ramalan bulanan", "Ringkasan tahunan"])
+    a, b = st.tabs(["Tabel forecasting bulanan", "Ringkasan tahunan"])
     with a:
         t2 = (out / [1000 if c in ("prediksi", "batas_bawah", "batas_atas") else 1 for c in out.columns]).round(2)
         t2.index = t2.index.strftime("%b %Y").map(id_)
-        t2 = t2.rename(columns={"prediksi": "ramalan (juta)", "batas_bawah": "batas bawah (juta)", "batas_atas": "batas atas (juta)"})
+        t2 = t2.rename(columns={"prediksi": "forecasting (juta)", "batas_bawah": "batas bawah (juta)", "batas_atas": "batas atas (juta)"})
         tabel(t2, width="stretch", height=420)
-        st.download_button("Unduh ramalan (CSV)", out.to_csv(index_label="bulan").encode("utf-8"), "ramalan_krl.csv", "text/csv")
+        st.download_button("Unduh forecasting (CSV)", out.to_csv(index_label="bulan").encode("utf-8"), "ramalan_krl.csv", "text/csv")
     with b:
         st.markdown("#### Ringkasan")
         th = pd.concat([s, out.prediksi]).groupby(lambda t: t.year).agg(["sum", "count"])
         th = th[th["count"] == 12].loc[2023:]
         th["total (juta)"] = th["sum"] / 1000
-        th["sumber"] = ["aktual" if y < s.index[-1].year else ("aktual + ramalan" if y == s.index[-1].year else "ramalan") for y in th.index]
+        th["sumber"] = ["aktual" if y < s.index[-1].year else ("aktual + forecasting" if y == s.index[-1].year else "forecasting") for y in th.index]
         tabel(th[["total (juta)", "sumber"]].round(1), width="stretch")
         puncak = out.rata2_per_hari_ribu.idxmax()
         st.metric("Rata-rata harian tertinggi", f"{angka(out.rata2_per_hari_ribu.max(), 0)} rb/hari", id_(f"{puncak:%B %Y}"), delta_color="off")
@@ -699,7 +921,7 @@ elif hal == "Ramalan Interaktif":
 elif hal == "Peta & Cari Rute":
     st.title("Peta dan rute KRL")
     st.caption("Peta dan rute memakai data stasiun OpenStreetMap. Waktu tempuh dan tarif adalah perkiraan, bukan jadwal resmi. "
-               "Bagian bawah menghubungkan tanggal perjalanan dengan hasil peramalan.")
+               "Bagian bawah menghubungkan tanggal perjalanan dengan hasil peforecasting.")
     jar = muat_jaringan_cache()
     nama_st = sorted(s_["nama"] for s_ in jar["stasiun"])
     pos = {s_["nama"]: (s_["lat"], s_["lon"]) for s_ in jar["stasiun"]}
@@ -747,19 +969,19 @@ elif hal == "Peta & Cari Rute":
             st.caption("Tarif: Rp3.000 untuk 25 km pertama + Rp1.000 per 10 km berikutnya; jarak = garis lurus antarstasiun (rel sebenarnya ±2% lebih panjang).")
 
     st.divider()
-    st.markdown("### Hubungan dengan hasil peramalan")
+    st.markdown("### Hubungan dengan hasil peforecasting")
     bulan = pd.Timestamp(tgl).to_period("M").to_timestamp()
     harian_all = pd.concat([harian, ram.prediksi / ram.index.days_in_month])
     if bulan in harian_all.index:
         nilai = harian_all[bulan]
-        sumber = "aktual BPS" if bulan <= s.index[-1] else "ramalan model"
+        sumber = "aktual BPS" if bulan <= s.index[-1] else "forecasting model"
         rata12 = harian.iloc[-12:].mean()
         f = krl.di_jendela_lebaran(tgl, K0.lebaran_sebelum, K0.lebaran_sesudah)
         k1, k2, k3 = st.columns(3)
         k1.metric(id_(f"Rata-rata penumpang per hari, {bulan:%B %Y}"), f"{angka(nilai, 0)} rb", sumber, delta_color="off")
         k2.metric("Dibanding rata-rata 12 bulan terakhir", f"{100 * (nilai / rata12 - 1):+.1f}%".replace(".", ","),
                   f"rata-rata {angka(rata12, 0)} rb/hari", delta_color="off")
-        k3.metric("Jendela Lebaran", "Ya" if f is not None else "Tidak", id_(f"Idul Fitri {f:%d %b %Y}") if f is not None else "di luar H-7 sampai H+7",
+        k3.metric("Periode sekitar Lebaran", "Ya" if f is not None else "Tidak", id_(f"Idul Fitri {f:%d %b %Y}") if f is not None else "di luar H-7 sampai H+7",
                   delta_color="off")
         gb = harian_all.loc["2025-01":]
         fig = go.Figure(go.Bar(x=gb.index, y=gb.values, marker_color=[ORANYE if t == bulan else (BIRU if t > s.index[-1] else ABU) for t in gb.index],
@@ -770,29 +992,29 @@ elif hal == "Peta & Cari Rute":
             fig.add_trace(go.Scatter(x=[bulan, bulan], y=[b.bawah / dh, b.atas / dh], mode="lines", line=dict(color=MERAH, width=3),
                                      name="interval 95%", hoverinfo="skip"))
         fig.update_layout(**LAYOUT, height=300, yaxis_title="ribu perjalanan per hari", showlegend=False,
-                          title="Rata-rata penumpang per hari: aktual, ramalan, dan bulan perjalanan")
+                          title="Rata-rata penumpang per hari: aktual, forecasting, dan bulan perjalanan")
         grafik(fig)
         if f is not None:
-            st.markdown(f'<div class="peringatan">Tanggal perjalanan berada di jendela Lebaran (Idul Fitri ' + id_(f'{f:%d %B %Y}') + f'). Model menunjukkan '
+            st.markdown(f'<div class="peringatan">Tanggal perjalanan berada di periode sekitar Lebaran (Idul Fitri ' + id_(f'{f:%d %B %Y}') + f'). Model menunjukkan '
                         'perjalanan komuter di periode ini cenderung lebih sepi, tetapi pola mudik dan jadwal khusus bisa berbeda.</div>', unsafe_allow_html=True)
-    st.markdown('<div class="catatan"><b>Batas penggunaan:</b> ramalan berlaku untuk <b>seluruh jaringan KRL per bulan</b>. Data BPS tidak memuat '
+    st.markdown('<div class="catatan"><b>Batas penggunaan:</b> forecasting berlaku untuk <b>seluruh jaringan KRL per bulan</b>. Data BPS tidak memuat '
                 'penumpang per stasiun, per rute, atau per jam, sehingga dashboard <b>tidak</b> meramalkan kepadatan rute atau jam tertentu. '
                 'Jam berangkat hanya dipakai untuk menghitung perkiraan jam tiba.</div>', unsafe_allow_html=True)
 
 # ============================================================ 7. EKSPERIMEN
 elif hal == "Eksperimen Sensitivitas":
     st.title("Analisis sensitivitas")
-    st.caption("Ubah keputusan analis, lalu lihat dampaknya pada akurasi validasi dan uji. Orde SARIMA tetap seperti model utama.")
+    st.caption("Coba ubah awal data, penanganan pandemi, atau periode pengaruh Lebaran. Bandingkan hasilnya dengan pengaturan utama; nilai MAPE lebih kecil berarti selisih prediksi lebih kecil. Bentuk SARIMA tetap sama.")
     c1, c2, c3 = st.columns(3)
     awal = c1.select_slider("Data latih mulai", [f"{t}-01-01" for t in range(2006, 2020)], value=K0.awal_latih,
                             format_func=lambda x: x[:4])
-    covid = c2.radio("Masa pandemi", ["hilang", "biarkan"], format_func=lambda x: {"hilang": "dianggap data hilang", "biarkan": "dipakai apa adanya"}[x],
+    covid = c2.radio("Masa pandemi", ["hilang", "biarkan"], format_func=lambda x: {"hilang": "tidak digunakan saat melatih model", "biarkan": "tetap digunakan saat melatih model"}[x],
                      horizontal=True)
-    akhir_covid = c3.select_slider("Pandemi berakhir", [f"{t}-{b:02d}-01" for t in (2021, 2022, 2023) for b in (6, 12)], value=K0.covid_selesai,
+    akhir_covid = c3.select_slider("Akhir data yang dianggap terdampak pandemi", [f"{t}-{b:02d}-01" for t in (2021, 2022, 2023) for b in (6, 12)], value=K0.covid_selesai,
                                    format_func=lambda x: id_(pd.Timestamp(x).strftime("%b %Y")), disabled=(covid == "biarkan"))
     c4, c5 = st.columns([1, 2])
     pakai = c4.toggle("Pakai variabel Lebaran", value=True)
-    jendela = c5.slider("Jendela Lebaran (hari sebelum, hari sesudah Idul Fitri)", 0, 14, (K0.lebaran_sebelum, K0.lebaran_sesudah), disabled=not pakai)
+    jendela = c5.slider("Pengaruh Lebaran: hari sebelum dan sesudah Idul Fitri", 0, 14, (K0.lebaran_sebelum, K0.lebaran_sesudah), disabled=not pakai)
 
     hasil, garis, info = eksperimen_cache(awal, akhir_covid, covid, jendela[0], jendela[1], pakai)
     utama, _, _ = eksperimen_cache(K0.awal_latih, K0.covid_selesai, "hilang", K0.lebaran_sebelum, K0.lebaran_sesudah, True)
@@ -802,28 +1024,28 @@ elif hal == "Eksperimen Sensitivitas":
     c[1].metric("MAPE uji", f"{angka(hasil['uji']['MAPE'])}%", f"{angka(hasil['uji']['MAPE'] - utama['uji']['MAPE'])} vs utama", delta_color="inverse")
     c[2].metric("Seasonal naive (uji)", f"{angka(uji_naive.MAPE)}%", delta_color="off")
     if pakai:
-        c[3].metric("Koefisien Lebaran", angka(info["koef_lebaran"], 3), f"p = {info['p_lebaran']:.1e}", delta_color="off")
+        c[3].metric("Arah pengaruh Lebaran", angka(info["koef_lebaran"], 3), f"p = {info['p_lebaran']:.1e}", delta_color="off")
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=s.loc["2023":].index, y=s.loc["2023":] / 1000, name="aktual", line=dict(color=GELAP, width=2)))
     for tahap, w in [("validasi", ORANYE), ("uji", BIRU)]:
         g = garis[tahap]
-        fig.add_trace(go.Scatter(x=g.index, y=g.prediksi / 1000, name=f"ramalan {tahap}", line=dict(color=w, width=2.2)))
+        fig.add_trace(go.Scatter(x=g.index, y=g.prediksi / 1000, name=f"forecasting {tahap}", line=dict(color=w, width=2.2)))
     fig.update_layout(**LAYOUT, height=400, yaxis_title="juta perjalanan")
     grafik(fig)
     st.markdown('<div class="peringatan"><b>Hati-hati:</b> jangan memilih pengaturan berdasarkan MAPE uji terbaik. Itu memakai data uji untuk memilih '
-                '(kebocoran data), sehingga akurasi uji tidak lagi jujur. Halaman ini untuk memahami seberapa rapuh hasil terhadap pilihan analis.</div>',
+                '(kebocoran data), sehingga akurasi uji tidak lagi jujur. Halaman tambahan ini mengecek apakah kesimpulan banyak berubah saat asumsi analisis diubah.</div>',
                 unsafe_allow_html=True)
 
 # ============================================================ 8. KESIMPULAN
 elif hal == "Kesimpulan & Rekomendasi":
     st.title("Kesimpulan dan rekomendasi")
-    st.caption("Temuan analisis, pertimbangan penggunaan ramalan, dan batas data yang tersedia.")
+    st.caption("Temuan analisis, pertimbangan penggunaan forecasting, dan batas data yang tersedia.")
     a, b, c = st.columns(3)
     a.markdown('<div class="kartu"><h4>Pola perjalanan</h4>Tren meningkat dengan dua perubahan besar: reformasi tiket dan tarif <b>Juli 2013</b> dan '
-               '<b>pandemi 2020–2022</b>. Musiman bulanan sedang; penurunan terbesar mengikuti <b>Idul Fitri yang bergeser</b> (sekitar −7%).</div>',
+               '<b>pandemi 2020–2022</b>. Pola bulanan berubah; perjalanan cenderung menurun pada bulan <b>Idul Fitri yang bergeser</b> (sekitar −7%).</div>',
                unsafe_allow_html=True)
     b.markdown(f'<div class="kartu"><h4>Kinerja model</h4><b>{MODEL_LABEL[TERPILIH]}</b> memiliki MAPE terendah pada validasi dan uji: '
-               f'<b>{angka(uji_terpilih.MAPE)}%</b> pada data uji, dibandingkan naive musiman {angka(uji_naive.MAPE)}%.</div>',
+               f'<b>{angka(uji_terpilih.MAPE)}%</b> pada data uji, dibandingkan Seasonal Naive {angka(uji_naive.MAPE)}%.</div>',
                unsafe_allow_html=True)
     c.markdown(f'<div class="kartu"><h4>Proyeksi penumpang</h4>Estimasi 2026 sekitar <b>{angka(R["total_tahunan_juta"]["2026"], 1)} juta</b>, '
                f'2027 sekitar <b>{angka(R["total_tahunan_juta"]["2027"], 1)} juta</b> perjalanan, dengan penurunan sementara <b>Maret 2027</b> (Lebaran).</div>',
@@ -846,25 +1068,25 @@ elif hal == "Kesimpulan & Rekomendasi":
 |---|---|
 | Data bulanan agregat | Data harian per stasiun (KAI Commuter) |
 | Tanpa variabel kebijakan selain Lebaran | Intervensi tarif/jalur, jumlah perjalanan kereta |
-| Pandemi dianggap hilang | Model perubahan rezim |
-| Satu titik awal validasi dan uji | *Rolling-origin evaluation* |
-| Residual tidak normal | Interval bootstrap |
+| Pandemi dianggap hilang | Model yang membedakan pola sebelum dan sesudah pandemi |
+| Satu titik awal validasi dan uji | Ulangi pengujian pada beberapa periode (*rolling-origin*) |
+| Sisa kesalahan prediksi memiliki nilai ekstrem | Uji rentang prediksi dengan pengambilan sampel ulang (*bootstrap*) |
 | Data dapat direvisi BPS | Ambil ulang sebelum dipakai |
 """)
     with b:
-        st.markdown("#### Pertimbangan analisis")
+        st.markdown("#### Penalaran statistik · Critical Thinking dan Statistical Reasoning")
         st.markdown("""
 | Prinsip | Penerapan |
 |---|---|
 | Pahami yang diukur | Perjalanan, bukan orang unik |
 | Bandingkan adil | Rata-rata per hari |
-| Patahan struktural | Mulai 2014; pandemi = data hilang |
+| Perubahan pola perjalanan | Mulai 2014; pandemi = data hilang |
 | Kalender bergeser | Variabel Lebaran |
 | Hindari kebocoran | Latih ke validasi ke uji sekali |
 | Ukur ketidakpastian | Interval prediksi & cakupan |
 | Cek asumsi | Ljung-Box, Jarque-Bera |
 | Pembanding minimal | Seasonal naive |
-| Asosiasi ≠ sebab | Efek Lebaran = asosiasi jendela libur |
+| Asosiasi ≠ sebab | Penurunan bertepatan dengan periode libur, bukan bukti satu penyebab tunggal |
 """)
     st.markdown("#### Sumber")
     st.markdown(f"""
@@ -874,7 +1096,33 @@ elif hal == "Kesimpulan & Rekomendasi":
 - Kalender perhitungan: [Python holidays untuk Indonesia](https://holidays.readthedocs.io/en/latest/auto_gen_docs/indonesia/).
 - Jaringan, stasiun, dan peta dasar: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 """)
-    st.caption("Ramalan mengikuti pola historis. Perubahan layanan, kebijakan, dan gangguan perjalanan dapat mengubah realisasi.")
+    st.caption("Forecasting mengikuti pola historis. Perubahan layanan, kebijakan, dan gangguan perjalanan dapat mengubah realisasi.")
+
+if hal in ["Eksplorasi Data", "Tahapan & Pemodelan", "Forecasting Interaktif", "Eksperimen Sensitivitas"]:
+    with st.expander("Arti istilah yang dipakai pada halaman ini"):
+        st.markdown("""
+| Istilah | Arti sederhana |
+|---|---|
+| Aktual | Angka perjalanan yang sudah tercatat oleh BPS |
+| Prediksi / forecasting / proyeksi | Perkiraan model; belum tentu sama dengan aktual |
+| Data latih | Data untuk menghitung parameter model |
+| Validasi | Periode pembanding untuk memilih model |
+| Data uji | Periode terpisah untuk menilai hasil model setelah dipilih |
+| MAPE | Rata-rata besar selisih prediksi terhadap aktual, dalam persen; semakin kecil semakin baik |
+| Interval prediksi 95% | Rentang prediksi berdasarkan asumsi model; bukan jaminan aktual pasti masuk rentang |
+| Residual | Sisa kesalahan prediksi pada data yang digunakan dalam pemodelan |
+| Orde dan AIC | Orde menentukan bentuk SARIMA; AIC membantu memilih bentuk pada data latih yang sama |
+| Koefisien Lebaran | Nilai yang menggambarkan arah hubungan periode Lebaran dengan perjalanan; negatif berarti cenderung turun |
+""")
+
+if hal in ALUR_ANALISIS:
+    urutan = ALUR_ANALISIS.index(hal)
+    if urutan + 1 < len(ALUR_ANALISIS):
+        berikut = ALUR_ANALISIS[urutan + 1]
+        st.button(f"Lanjut: {label_halaman[berikut]}", on_click=buka_halaman, args=(berikut,), key="lanjut_analisis")
+elif hal in ["Eksperimen Sensitivitas", "Peta & Cari Rute"]:
+    st.button("Lanjut ke kesimpulan analisis", on_click=buka_halaman,
+              args=("Kesimpulan & Rekomendasi",), key="kembali_alur")
 
 st.markdown(f'<div class="app-footer"><b>Lintas KRL</b> · Analisis perjalanan Jabodetabek<br><a href="{meta[0]["url"]}" target="_blank" rel="noopener">Data BPS</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://holidays.readthedocs.io/en/latest/" target="_blank" rel="noopener">Kalender holidays</a><br>'
-            'Angka menunjukkan jumlah perjalanan. Ramalan per bulan berlaku untuk seluruh jaringan.</div>', unsafe_allow_html=True)
+            'Angka menunjukkan jumlah perjalanan. Forecasting per bulan berlaku untuk seluruh jaringan.</div>', unsafe_allow_html=True)

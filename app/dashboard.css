@@ -167,3 +167,34 @@ iframe[title="st.iframe"] {border:1px solid #dce4e9;border-radius:14px;overflow:
  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)):not(:has(> [data-testid="stColumn"]:nth-child(4))):has([data-testid="stMetric"]) > [data-testid="stColumn"] {flex:1 1 29% !important}
  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(5)):has([data-testid="stMetric"]) > [data-testid="stColumn"] {flex:1 1 100% !important}
 }
+
+/* Validation model comparison. */
+.st-key-model_comparison {padding:22px 24px 18px;border:1px solid #dce4e9;border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+.model-result {display:flex;justify-content:space-between;align-items:center;gap:24px;padding-bottom:20px;border-bottom:1px solid #e8eef2}
+.model-badge {display:inline-block;padding:5px 9px;border-radius:5px;background:#f9ecef;color:#a62437;font-size:9px;font-weight:700;letter-spacing:.08em}
+.model-result h3 {margin:10px 0 5px!important;padding:0!important;font-size:20px!important;color:#294454;letter-spacing:-.025em}
+.model-result p {margin:0;color:#6b8190;font-size:12px;line-height:1.6}
+.model-score {text-align:right;flex-shrink:0}
+.model-score>span {display:block;font-size:11px;color:#718592}
+.model-score strong {display:block;font-size:38px;line-height:1.25;font-weight:650;letter-spacing:-.04em;color:#ac2539;font-variant-numeric:tabular-nums}
+.model-score small {font-size:20px;margin-left:3px;font-weight:500}
+.st-key-model_comparison [data-testid="stPlotlyChart"] {border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+.model-footnote {display:flex;align-items:center;flex-wrap:wrap;gap:7px;border-top:1px solid #e8eef2;padding-top:14px;color:#728693;font-size:11px;line-height:1.7}
+.model-legend-dot {width:8px;height:8px;border-radius:50%;background:#b51f35;flex:none}
+.model-footnote-separator {color:#b5c1ca;margin:0 3px}
+@media(max-width:640px) {
+ .st-key-model_comparison {padding:16px 12px}
+ .model-result {gap:12px;align-items:flex-start}
+ .model-result h3 {font-size:16px!important}
+ .model-score strong {font-size:30px}
+ .model-score>span {font-size:10px}
+ .model-result p {font-size:11px}
+}
+
+.analysis-guide {padding:16px 20px;border-left:3px solid #8ba3b1;background:#f7fafc;border-radius:0 10px 10px 0;margin:12px 0 18px}
+.analysis-guide small {display:block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#8e3444;margin-bottom:6px}
+.analysis-guide strong {display:block;color:#304f61;font-size:15px;line-height:1.5}
+.analysis-guide p {margin:5px 0 0;color:#6b8190;font-size:12px;line-height:1.7}
+.st-key-evaluation_story {background:#fff;border:1px solid #dce4e9;border-radius:14px;padding:20px 24px}
+.st-key-evaluation_story [data-testid="stMetric"] {box-shadow:none;min-height:124px;border-top:0;background:#f7fafc}
+.st-key-evaluation_story p {font-size:13px;color:#536b7b;line-height:1.8}
